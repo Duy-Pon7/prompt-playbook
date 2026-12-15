@@ -258,6 +258,11 @@ input {
   justify-content: center;
 }
 
+.search-clear[hidden],
+[hidden] {
+  display: none !important;
+}
+
 .search-clear:hover {
   color: var(--text);
   background: var(--line);
