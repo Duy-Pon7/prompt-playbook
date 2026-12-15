@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="450" viewBox="0 0 960 450">
+  <rect width="960" height="450" fill="#101010"/>
+  <rect x="36" y="74" width="888" height="306" rx="14" fill="#181818" stroke="#2f2f2f" stroke-width="2"/>
+  <line x1="36" y1="240" x2="924" y2="240" stroke="#ff7a1a" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="8 8"/>
+  <rect x="92" y="116" width="160" height="124" rx="8" fill="#232323" stroke="#3a3a3a"/>
+  <rect x="710" y="106" width="140" height="134" rx="8" fill="#232323" stroke="#3a3a3a"/>
+  <rect x="330" y="254" width="300" height="96" rx="12" fill="rgba(255,122,26,0.12)" stroke="#ff7a1a" stroke-width="2" stroke-dasharray="6 6"/>
+  <text x="480" y="52" fill="#ff7a1a" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" letter-spacing="2">RESULT · EMPTY LOCATION PLATE (NỀN TRỐNG TÁI SỬ DỤNG)</text>
+  <text x="172" y="184" fill="#9c9c9c" font-family="Arial, sans-serif" font-size="14" text-anchor="middle">VẬT MỐC TRÁI</text>
+  <text x="780" y="178" fill="#9c9c9c" font-family="Arial, sans-serif" font-size="14" text-anchor="middle">CỬA / MỐC TỶ LỆ (2m)</text>
+  <text x="480" y="308" fill="#ff7a1a" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">VÙNG TRỐNG CHO NHÂN VẬT ĐỨNG</text>
+  <text x="480" y="418" fill="#a8a8a8" font-family="Arial, sans-serif" font-size="16" text-anchor="middle">Không vẽ nhân vật vào ảnh nền gốc để dùng lại cho mọi cảnh &amp; mọi tập video</text>
+</svg>

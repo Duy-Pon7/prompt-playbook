@@ -73,7 +73,7 @@ function formatEntryDetail(entry) {
   const lines = [
     `ID: ${entry.id}`,
     `Title: ${entry.title}`,
-    `Type: ${entry.type} | Category: ${entry.category} | Tags: ${(entry.tags ?? []).join(', ') || '-'}`,
+    `Tab: ${entry.tab ?? '-'} | Type: ${entry.type} | Category: ${entry.category} | Tags: ${(entry.tags ?? []).join(', ') || '-'}`,
     `Pinned: ${entry.pinned ? 'yes' : 'no'} | Created: ${entry.createdAt} | Updated: ${entry.updatedAt}`,
     `Live URL: ${LIVE_BASE_URL}#${entry.id}`,
   ];
@@ -83,9 +83,33 @@ function formatEntryDetail(entry) {
   if (entry.steps?.length) {
     lines.push('', 'Steps:');
     entry.steps.forEach((step, idx) => {
-      lines.push(`  ${idx + 1}. ${step.title}: ${step.description}`);
+      lines.push(`  ${idx + 1}. ${step.title}${step.description ? `: ${step.description}` : ''}`);
       for (const note of step.notes ?? []) {
         lines.push(`     - ${note}`);
+      }
+      if (step.inputs?.length) {
+        lines.push('     Inputs:');
+        for (const inp of step.inputs) {
+          lines.push(`       * ${inp.label || 'Input'}: ${inp.src}${inp.caption ? ` (${inp.caption})` : ''}`);
+        }
+      }
+      if (step.prompts?.length) {
+        lines.push('     Prompts:');
+        step.prompts.forEach((prompt, pIdx) => {
+          lines.push(`       [${pIdx + 1}] ${prompt.label}`);
+          lines.push('       ---');
+          lines.push(prompt.text);
+          lines.push('       ---');
+          if (prompt.example?.text) {
+            lines.push(`       Example (${prompt.example.label || 'Ví dụ thực tế'}): ${prompt.example.text}`);
+          }
+        });
+      }
+      if (step.results?.length) {
+        lines.push('     Results:');
+        for (const res of step.results) {
+          lines.push(`       * ${res.label || 'Result'} [${res.mediaType || 'image'}]: ${res.src}${res.caption ? ` (${res.caption})` : ''}`);
+        }
       }
     });
   }
@@ -118,7 +142,7 @@ function main() {
         'Usage: node scripts/playbook.mjs <command> [options]',
         '',
         'Commands:',
-        '  list [--type prompt|workflow] [--category <c>] [--tag <t>] [--query <q>] [--json]',
+        '  list [--tab <tab-id>] [--type prompt|workflow] [--category <c>] [--tag <t>] [--query <q>] [--json]',
         '  get <id> [--json]',
         '  add (--file <path> | --stdin) [--allow-secrets]',
         '  update <id> (--file <path> | --stdin) [--allow-secrets]',
@@ -133,6 +157,7 @@ function main() {
   if (command === 'list') {
     const playbook = loadPlaybook(dataPath);
     const items = filterEntries(playbook.entries ?? [], {
+      tab: flags.tab,
       type: flags.type,
       category: flags.category,
       tag: flags.tag,
@@ -149,9 +174,12 @@ function main() {
     items.forEach((item, idx) => {
       const num = String(idx + 1).padStart(2, '0');
       const pin = item.pinned ? '[PIN] ' : '';
+      const tabTag = item.tab ? `[${item.tab}] ` : '';
       const tags = item.tags?.length ? ` (${item.tags.join(', ')})` : '';
-      console.log(`${num}. ${pin}[${item.type}] ${item.title} — ${item.category}${tags}`);
-      console.log(`    id: ${item.id} | updated: ${item.updatedAt} | prompts: ${item.prompts?.length ?? 0} | steps: ${item.steps?.length ?? 0}`);
+      const stepPromptCount = (item.steps ?? []).reduce((sum, s) => sum + (s.prompts?.length ?? 0), 0);
+      const totalPrompts = (item.prompts?.length ?? 0) + stepPromptCount;
+      console.log(`${num}. ${pin}${tabTag}${item.title}${tags}`);
+      console.log(`    id: ${item.id} | updated: ${item.updatedAt} | steps: ${item.steps?.length ?? 0} | prompts: ${totalPrompts}`);
     });
     return;
   }
@@ -175,7 +203,7 @@ function main() {
     const payload = readJsonPayload(flags);
     const { playbook: next, entry } = addEntry(playbook, payload, { allowSecrets });
     savePlaybook(dataPath, next);
-    console.log(`Added entry "${entry.id}" (${entry.title}).`);
+    console.log(`Added entry "${entry.id}" (${entry.title}) to tab "${entry.tab ?? '-'}".`);
     console.log(`Live anchor after publish: ${LIVE_BASE_URL}#${entry.id}`);
     return;
   }
@@ -211,7 +239,7 @@ function main() {
       }
       process.exit(1);
     }
-    console.log(`Validation OK (${playbook.entries.length} entries, ${playbook.tools?.length ?? 0} tools).`);
+    console.log(`Validation OK (${playbook.tabs?.length ?? 0} tabs, ${playbook.entries.length} entries).`);
     return;
   }
 

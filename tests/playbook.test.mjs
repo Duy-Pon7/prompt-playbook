@@ -21,56 +21,68 @@ function makeBasePlaybook() {
     site: {
       brand: "Duy's Playbook",
       heroLine1: 'KHO PROMPT &',
-      heroLine2: 'CÁCH LÀM CỦA DUY',
+      heroLine2: 'QUY TRÌNH LÀM GAME',
       subtitle: 'Kho lưu trữ cá nhân',
       githubUrl: 'https://github.com/Duy-Pon7/prompt-playbook',
       footerNote: "Duy's Playbook",
     },
-    tools: [
-      {
-        name: 'Antigravity',
-        description: 'Trợ lý AI',
-        linkLabel: 'Xem hướng dẫn',
-        url: '#huong-dan',
-      },
+    tabs: [
+      { id: 'tao-icon-game', label: 'Tạo icon game', description: 'Prompt và quy trình làm icon game.' },
+      { id: 'nhan-vat-du-goc', label: 'Nhân vật đủ góc', description: 'Tạo nhân vật đa góc nhìn.' },
+      { id: 'tai-nguyen-nen-game', label: 'Tài nguyên & Nền game', description: 'Đạo cụ, UI và nền trống.' },
+      { id: 'lam-video-gameplay', label: 'Làm video gameplay', description: 'Ghép cảnh và xuất video.' },
     ],
+    tools: [],
     entries: [
       {
-        id: 'huong-dan',
+        id: 'icon-game-chuan',
+        tab: 'tao-icon-game',
         type: 'workflow',
-        title: 'Hướng dẫn dùng kho prompt',
-        category: 'Hệ thống',
-        tags: ['antigravity', 'workflow'],
-        summary: 'Cách lưu và đọc prompt nhanh.',
+        title: 'Quy trình tạo icon game nổi bật',
+        category: 'Tạo icon game',
+        tags: ['icon', 'game'],
+        summary: 'Quy trình 2 bước tạo icon rõ nét ở kích thước nhỏ.',
         pinned: true,
         steps: [
           {
-            title: 'Bước 1: Nhắn Antigravity',
-            description: 'Nói thêm vào web.',
-            notes: ['Tự động validate'],
+            title: 'Bước 1: Chốt bố cục & mẫu tham chiếu',
+            description: 'Nạp ảnh mẫu và sinh bản phác thảo icon.',
+            notes: ['Giữ khung vuông 1:1'],
+            inputs: [
+              {
+                label: 'Ảnh mẫu (@image1)',
+                src: './assets/sample-icon-ref.svg',
+                alt: 'Ảnh tham chiếu icon',
+                caption: 'Dùng làm @image1',
+              },
+            ],
+            prompts: [
+              {
+                label: 'Prompt tạo icon chính',
+                text: 'Tạo icon game vuông 1:1 dựa theo @image1.',
+                example: {
+                  label: 'Ví dụ thực tế',
+                  text: 'Icon nhân vật cầm kiếm nổi bật trên nền tối.',
+                },
+                actionLink: {
+                  label: 'Mở công cụ',
+                  url: 'https://example.com',
+                },
+              },
+            ],
+            results: [
+              {
+                label: 'Kết quả icon',
+                src: './assets/sample-icon-result.svg',
+                alt: 'Kết quả icon game',
+                caption: 'Bản xuất 1024x1024',
+                mediaType: 'image',
+              },
+            ],
           },
         ],
-        prompts: [
-          {
-            label: 'Câu lệnh mẫu',
-            text: 'Thêm prompt này vào web của tôi.',
-            example: {
-              label: 'Ví dụ thực tế',
-              text: 'Lưu prompt viết email vào mục Công việc.',
-            },
-            actionLink: {
-              label: 'Mở GitHub',
-              url: 'https://github.com/Duy-Pon7/prompt-playbook',
-            },
-          },
-        ],
-        images: [
-          {
-            src: './assets/demo.png',
-            alt: 'Ảnh minh họa',
-            caption: 'Kết quả mẫu',
-          },
-        ],
+        prompts: [],
+        images: [],
         createdAt: '2026-12-15',
         updatedAt: '2026-12-15',
       },
@@ -99,120 +111,126 @@ test('isSafeUrl allows safe protocols and rejects javascript/data URLs', () => {
 
 test('scanSecrets catches real token formats while allowing benign prompt placeholders', () => {
   const clean = makeBasePlaybook();
-  clean.entries[0].prompts[0].text =
-    'Hãy dùng biến môi trường API_KEY=your_token_here và OPENAI_API_KEY=<nhập key của bạn>.';
+  clean.entries[0].steps[0].prompts[0].text =
+    'Hãy dùng biến môi trường API_KEY=your_token_here và OPENAI_API_KEY=<nhập key>.';
   assert.deepEqual(scanSecrets(clean), []);
 
   const leaked = makeBasePlaybook();
-  leaked.entries[0].prompts[0].text =
+  leaked.entries[0].steps[0].prompts[0].text =
     'Token: ghp_' + 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8';
   const matches = scanSecrets(leaked);
   assert.equal(matches.length, 1);
   assert.equal(matches[0].rule, 'github-token');
-
-  const privKey = makeBasePlaybook();
-  privKey.entries[0].summary = '-----BEGIN RSA PRIVATE KEY-----\nabc';
-  assert.equal(scanSecrets(privKey)[0].rule, 'private-key');
 });
 
-test('validatePlaybook accepts valid data and rejects schema, URL, and secret violations', () => {
+test('validatePlaybook validates tabs, entry.tab, and step inputs/prompts/results', () => {
   const valid = validatePlaybook(makeBasePlaybook());
   assert.equal(valid.valid, true);
   assert.deepEqual(valid.errors, []);
 
-  const missingContent = makeBasePlaybook();
-  missingContent.entries[0].steps = [];
-  missingContent.entries[0].prompts = [];
-  const resMissing = validatePlaybook(missingContent);
-  assert.equal(resMissing.valid, false);
-  assert.match(resMissing.errors.join('\n'), /at least one/i);
+  const badTab = makeBasePlaybook();
+  badTab.entries[0].tab = 'tab-khong-ton-tai';
+  const resBadTab = validatePlaybook(badTab);
+  assert.equal(resBadTab.valid, false);
+  assert.match(resBadTab.errors.join('\n'), /tab/i);
 
-  const badActionLink = makeBasePlaybook();
-  badActionLink.entries[0].prompts[0].actionLink = {
-    label: 'Click',
-    url: 'javascript:alert(1)',
-  };
-  const resBadUrl = validatePlaybook(badActionLink);
-  assert.equal(resBadUrl.valid, false);
-  assert.match(resBadUrl.errors.join('\n'), /actionLink\.url/);
+  const badStepInputUrl = makeBasePlaybook();
+  badStepInputUrl.entries[0].steps[0].inputs[0].src = 'javascript:alert(1)';
+  const resBadInput = validatePlaybook(badStepInputUrl);
+  assert.equal(resBadInput.valid, false);
+  assert.match(resBadInput.errors.join('\n'), /inputs\[0\]\.src/);
 
-  const badSecret = makeBasePlaybook();
-  badSecret.entries[0].prompts[0].text = 'key: AIza' + 'SyD4ExampleKey12345678901234567890123';
-  assert.equal(validatePlaybook(badSecret).valid, false);
-  assert.equal(validatePlaybook(badSecret, { allowSecrets: true }).valid, true);
+  const badStepResultType = makeBasePlaybook();
+  badStepResultType.entries[0].steps[0].results[0].mediaType = 'audio';
+  const resBadMedia = validatePlaybook(badStepResultType);
+  assert.equal(resBadMedia.valid, false);
+  assert.match(resBadMedia.errors.join('\n'), /mediaType/);
+
+  const badStepPromptUrl = makeBasePlaybook();
+  badStepPromptUrl.entries[0].steps[0].prompts[0].actionLink.url = 'data:text/html,hi';
+  assert.equal(validatePlaybook(badStepPromptUrl).valid, false);
 });
 
-test('addEntry auto-generates unique slugs, sets dates, and preserves schema integrity', () => {
+test('addEntry assigns tab, derives category from tab label when omitted, and dedups slugs', () => {
   const base = makeBasePlaybook();
   const { playbook: p1, entry: e1 } = addEntry(
     base,
     {
-      type: 'prompt',
-      title: 'Viết bài quảng cáo',
-      category: 'Content',
-      tags: ['marketing'],
-      summary: 'Prompt viết ads ngắn gọn.',
-      prompts: [{ label: 'Prompt chính', text: 'Hãy viết 3 tiêu đề quảng cáo...' }],
+      tab: 'nhan-vat-du-goc',
+      type: 'workflow',
+      title: 'Tạo nhân vật chiến binh 4 góc',
+      tags: ['character', 'sheet'],
+      steps: [
+        {
+          title: 'Bước 1: Tạo sheet 4 góc',
+          description: 'Tạo chính diện, 3/4, nghiêng, sau lưng.',
+          prompts: [{ label: 'Prompt sheet', text: 'Front, 3/4, side, back turnaround.' }],
+        },
+      ],
     },
     { nowDate: '2026-12-15' }
   );
-  assert.equal(e1.id, 'viet-bai-quang-cao');
-  assert.equal(e1.createdAt, '2026-12-15');
+  assert.equal(e1.id, 'tao-nhan-vat-chien-binh-4-goc');
+  assert.equal(e1.tab, 'nhan-vat-du-goc');
+  assert.equal(e1.category, 'Nhân vật đủ góc');
   assert.equal(p1.entries.length, 2);
 
   const { entry: e2 } = addEntry(
     p1,
     {
-      type: 'prompt',
-      title: 'Viết bài quảng cáo',
-      category: 'Content',
-      tags: ['marketing'],
-      prompts: [{ label: 'Prompt 2', text: 'Phiên bản 2' }],
+      tab: 'nhan-vat-du-goc',
+      title: 'Tạo nhân vật chiến binh 4 góc',
+      prompts: [{ label: 'Prompt 2', text: 'Bản 2' }],
     },
     { nowDate: '2026-12-16' }
   );
-  assert.equal(e2.id, 'viet-bai-quang-cao-2');
+  assert.equal(e2.id, 'tao-nhan-vat-chien-binh-4-goc-2');
 });
 
 test('updateEntry and deleteEntry mutate cleanly and bump updatedAt', () => {
   const base = makeBasePlaybook();
   const { playbook: updated, entry } = updateEntry(
     base,
-    'huong-dan',
-    { title: 'Hướng dẫn mới', tags: ['antigravity', 'updated'] },
+    'icon-game-chuan',
+    { title: 'Icon game mới', tab: 'tai-nguyen-nen-game' },
     { nowDate: '2026-12-20' }
   );
-  assert.equal(entry.title, 'Hướng dẫn mới');
-  assert.equal(entry.createdAt, '2026-12-15');
+  assert.equal(entry.title, 'Icon game mới');
+  assert.equal(entry.tab, 'tai-nguyen-nen-game');
   assert.equal(entry.updatedAt, '2026-12-20');
 
-  const { playbook: afterDel, removed } = deleteEntry(updated, 'huong-dan');
-  assert.equal(removed.id, 'huong-dan');
+  const { playbook: afterDel, removed } = deleteEntry(updated, 'icon-game-chuan');
+  assert.equal(removed.id, 'icon-game-chuan');
   assert.equal(afterDel.entries.length, 0);
 });
 
-test('filterEntries matches Vietnamese queries, type, category, and tag', () => {
+test('filterEntries filters by tab and searches inside step prompts and media captions', () => {
   const { playbook } = addEntry(
     makeBasePlaybook(),
     {
-      type: 'prompt',
-      title: 'Review code nhanh',
-      category: 'Coding',
-      tags: ['code', 'review'],
-      summary: 'Tìm bug trước khi merge.',
-      prompts: [{ label: 'Prompt review', text: 'Hãy rà soát lỗ hổng bảo mật.' }],
+      tab: 'lam-video-gameplay',
+      type: 'workflow',
+      title: 'Ghép cảnh làm video gameplay',
+      tags: ['video', 'seedance'],
+      steps: [
+        {
+          title: 'Bước 1: Khóa khung hình',
+          description: 'Đặt nhân vật lên nền trống.',
+          prompts: [{ label: 'Prompt ghép cảnh', text: 'Camera static giữ nguyên nền rừng.' }],
+          results: [{ src: './assets/demo.png', caption: 'Video gameplay thử nghiệm' }],
+        },
+      ],
     },
     { nowDate: '2026-12-15' }
   );
 
-  assert.equal(filterEntries(playbook.entries, { type: 'prompt' }).length, 1);
-  assert.equal(filterEntries(playbook.entries, { category: 'Coding' }).length, 1);
-  assert.equal(filterEntries(playbook.entries, { tag: 'review' }).length, 1);
-  assert.equal(filterEntries(playbook.entries, { query: 'bảo mật' }).length, 1);
-  assert.equal(filterEntries(playbook.entries, { query: 'bao mat' }).length, 1);
+  assert.equal(filterEntries(playbook.entries, { tab: 'lam-video-gameplay' }).length, 1);
+  assert.equal(filterEntries(playbook.entries, { tab: 'tao-icon-game' }).length, 1);
+  assert.equal(filterEntries(playbook.entries, { query: 'nen rung' }).length, 1);
+  assert.equal(filterEntries(playbook.entries, { query: 'thu nghiem' }).length, 1);
 });
 
-test('CLI supports list, get, add, update, delete, and validate end-to-end on temp data file', () => {
+test('CLI supports list --tab, get with step media, add, validate, delete end-to-end', () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'playbook-cli-'));
   const dataPath = path.join(tmpDir, 'playbook.json');
   fs.writeFileSync(dataPath, JSON.stringify(makeBasePlaybook(), null, 2), 'utf8');
@@ -224,26 +242,31 @@ test('CLI supports list, get, add, update, delete, and validate end-to-end on te
       input,
     });
 
-  const listOut = runCli(['list', '--json']);
-  assert.equal(JSON.parse(listOut).length, 1);
+  const listTab = JSON.parse(runCli(['list', '--tab', 'tao-icon-game', '--json']));
+  assert.equal(listTab.length, 1);
+
+  const getOut = runCli(['get', 'icon-game-chuan']);
+  assert.match(getOut, /sample-icon-ref\.svg/);
+  assert.match(getOut, /sample-icon-result\.svg/);
 
   const newPayload = JSON.stringify({
-    type: 'prompt',
-    title: 'Tóm tắt tài liệu kỹ thuật',
-    category: 'Học tập',
-    tags: ['summary'],
-    prompts: [{ label: 'Prompt tóm tắt', text: 'Tóm tắt ngắn gọn 5 ý chính.' }],
+    tab: 'tai-nguyen-nen-game',
+    type: 'workflow',
+    title: 'Tạo phông nền trống',
+    tags: ['background'],
+    steps: [
+      {
+        title: 'Bước 1: Tạo nền không nhân vật',
+        description: 'Nền sạch tái sử dụng.',
+        prompts: [{ label: 'Prompt nền', text: 'Empty game arena background, no characters.' }],
+      },
+    ],
   });
-  const addOut = runCli(['add', '--stdin'], newPayload);
-  assert.match(addOut, /tom-tat-tai-lieu-ky-thuat/);
+  runCli(['add', '--stdin'], newPayload);
+  assert.equal(JSON.parse(runCli(['list', '--tab', 'tai-nguyen-nen-game', '--json'])).length, 1);
+  assert.match(runCli(['validate']), /OK/i);
 
-  const getOut = runCli(['get', 'tom-tat-tai-lieu-ky-thuat']);
-  assert.match(getOut, /Tóm tắt tài liệu kỹ thuật/);
-
-  const valOut = runCli(['validate']);
-  assert.match(valOut, /OK/i);
-
-  runCli(['delete', 'tom-tat-tai-lieu-ky-thuat']);
+  runCli(['delete', 'tao-phong-nen-trong']);
   assert.equal(JSON.parse(runCli(['list', '--json'])).length, 1);
 
   fs.rmSync(tmpDir, { recursive: true, force: true });

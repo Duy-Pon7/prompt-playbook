@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="450" viewBox="0 0 960 450">
+  <rect width="960" height="450" fill="#121212"/>
+  <line x1="60" y1="115" x2="900" y2="115" stroke="#2d2d2d" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <line x1="60" y1="355" x2="900" y2="355" stroke="#2d2d2d" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <text x="480" y="56" fill="#ff7a1a" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" letter-spacing="2">RESULT · CHARACTER TURNAROUND SHEET (4 GÓC CÙNG TỶ LỆ)</text>
+  <g stroke="#ff7a1a" stroke-width="3" fill="#1c1c1c">
+    <rect x="115" y="125" width="130" height="220" rx="16"/>
+    <rect x="315" y="125" width="130" height="220" rx="16"/>
+    <rect x="515" y="125" width="130" height="220" rx="16"/>
+    <rect x="715" y="125" width="130" height="220" rx="16"/>
+  </g>
+  <g fill="#f3f3f3" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">
+    <text x="180" y="242">CHÍNH DIỆN</text>
+    <text x="380" y="242">GÓC 3/4</text>
+    <text x="580" y="242">NGHIÊNG</text>
+    <text x="780" y="242">SAU LƯNG</text>
+  </g>
+  <text x="480" y="408" fill="#a8a8a8" font-family="Arial, sans-serif" font-size="16" text-anchor="middle">Nền xám phẳng + vạch chiều cao giúp nhân vật không bị lệch tỷ lệ khi làm video</text>
+</svg>

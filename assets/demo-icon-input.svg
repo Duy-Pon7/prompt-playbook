@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <rect width="800" height="450" fill="#121212"/>
+  <rect x="24" y="24" width="752" height="402" rx="18" fill="#181818" stroke="#2f2f2f" stroke-width="2"/>
+  <rect x="275" y="95" width="250" height="250" rx="54" fill="#1f1f1f" stroke="#ff7a1a" stroke-width="4" stroke-dasharray="10 8"/>
+  <circle cx="400" cy="195" r="46" fill="none" stroke="#ff7a1a" stroke-width="4"/>
+  <path d="M350 285 Q400 240 450 285" fill="none" stroke="#ff7a1a" stroke-width="4" stroke-linecap="round"/>
+  <text x="400" y="66" fill="#ff7a1a" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" letter-spacing="2">INPUT REFERENCE (@image1)</text>
+  <text x="400" y="390" fill="#a8a8a8" font-family="Arial, sans-serif" font-size="17" text-anchor="middle">Ảnh phác thảo / nhân vật mẫu dùng để khóa bố cục Icon 1:1</text>
+</svg>

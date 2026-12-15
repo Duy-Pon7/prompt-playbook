@@ -67,6 +67,76 @@ export function scanSecrets(value, currentPath = '$') {
   return matches;
 }
 
+function validatePromptList(prompts, prefix, errors) {
+  prompts.forEach((prompt, pIdx) => {
+    const pPrefix = `${prefix}[${pIdx}]`;
+    if (!prompt || typeof prompt !== 'object' || Array.isArray(prompt)) {
+      errors.push(`${pPrefix} must be an object.`);
+      return;
+    }
+    if (typeof prompt.label !== 'string' || !prompt.label.trim()) {
+      errors.push(`${pPrefix}.label must be a non-empty string.`);
+    }
+    if (typeof prompt.text !== 'string' || !prompt.text.trim()) {
+      errors.push(`${pPrefix}.text must be a non-empty string.`);
+    }
+    if (prompt.example !== undefined && prompt.example !== null) {
+      if (typeof prompt.example !== 'object' || Array.isArray(prompt.example)) {
+        errors.push(`${pPrefix}.example must be an object { label?, text }.`);
+      } else {
+        if (typeof prompt.example.text !== 'string' || !prompt.example.text.trim()) {
+          errors.push(`${pPrefix}.example.text must be a non-empty string.`);
+        }
+        if (
+          prompt.example.label !== undefined &&
+          (typeof prompt.example.label !== 'string' || !prompt.example.label.trim())
+        ) {
+          errors.push(`${pPrefix}.example.label must be a non-empty string when provided.`);
+        }
+      }
+    }
+    if (prompt.actionLink !== undefined && prompt.actionLink !== null) {
+      if (typeof prompt.actionLink !== 'object' || Array.isArray(prompt.actionLink)) {
+        errors.push(`${pPrefix}.actionLink must be an object { label, url }.`);
+      } else {
+        if (typeof prompt.actionLink.label !== 'string' || !prompt.actionLink.label.trim()) {
+          errors.push(`${pPrefix}.actionLink.label must be a non-empty string.`);
+        }
+        if (!isSafeUrl(prompt.actionLink.url)) {
+          errors.push(`${pPrefix}.actionLink.url must be a valid http(s) or #anchor URL.`);
+        }
+      }
+    }
+  });
+}
+
+function validateMediaList(items, prefix, errors, { allowMediaType = false } = {}) {
+  items.forEach((item, idx) => {
+    const mPrefix = `${prefix}[${idx}]`;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      errors.push(`${mPrefix} must be an object.`);
+      return;
+    }
+    if (!isSafeUrl(item.src, { allowRelativeAssets: true })) {
+      errors.push(`${mPrefix}.src must be an http(s) URL or ./assets/... path.`);
+    }
+    if (item.label !== undefined && typeof item.label !== 'string') {
+      errors.push(`${mPrefix}.label must be a string.`);
+    }
+    if (item.alt !== undefined && typeof item.alt !== 'string') {
+      errors.push(`${mPrefix}.alt must be a string.`);
+    }
+    if (item.caption !== undefined && typeof item.caption !== 'string') {
+      errors.push(`${mPrefix}.caption must be a string.`);
+    }
+    if (allowMediaType && item.mediaType !== undefined) {
+      if (item.mediaType !== 'image' && item.mediaType !== 'video') {
+        errors.push(`${mPrefix}.mediaType must be "image" or "video".`);
+      }
+    }
+  });
+}
+
 export function validatePlaybook(data, { allowSecrets = false } = {}) {
   const errors = [];
 
@@ -88,6 +158,34 @@ export function validatePlaybook(data, { allowSecrets = false } = {}) {
     }
     if (data.site.githubUrl && !isSafeUrl(data.site.githubUrl)) {
       errors.push('Field "site.githubUrl" must be a valid http(s) URL.');
+    }
+  }
+
+  const validTabIds = new Set();
+  if (data.tabs !== undefined) {
+    if (!Array.isArray(data.tabs)) {
+      errors.push('Field "tabs" must be an array.');
+    } else {
+      data.tabs.forEach((tab, idx) => {
+        const tPrefix = `tabs[${idx}]`;
+        if (!tab || typeof tab !== 'object' || Array.isArray(tab)) {
+          errors.push(`${tPrefix} must be an object.`);
+          return;
+        }
+        if (typeof tab.id !== 'string' || !ID_REGEX.test(tab.id)) {
+          errors.push(`${tPrefix}.id must be a kebab-case ASCII string.`);
+        } else if (validTabIds.has(tab.id)) {
+          errors.push(`${tPrefix}.id "${tab.id}" is duplicated.`);
+        } else {
+          validTabIds.add(tab.id);
+        }
+        if (typeof tab.label !== 'string' || !tab.label.trim()) {
+          errors.push(`${tPrefix}.label must be a non-empty string.`);
+        }
+        if (tab.description !== undefined && typeof tab.description !== 'string') {
+          errors.push(`${tPrefix}.description must be a string.`);
+        }
+      });
     }
   }
 
@@ -135,6 +233,14 @@ export function validatePlaybook(data, { allowSecrets = false } = {}) {
         seenIds.add(entry.id);
       }
 
+      if (validTabIds.size > 0) {
+        if (typeof entry.tab !== 'string' || !validTabIds.has(entry.tab)) {
+          errors.push(`${prefix}.tab must match one of: ${[...validTabIds].join(', ')}.`);
+        }
+      } else if (entry.tab !== undefined && (typeof entry.tab !== 'string' || !ID_REGEX.test(entry.tab))) {
+        errors.push(`${prefix}.tab must be a kebab-case ASCII string when provided.`);
+      }
+
       if (entry.type !== 'prompt' && entry.type !== 'workflow') {
         errors.push(`${prefix}.type must be "prompt" or "workflow".`);
       }
@@ -180,88 +286,56 @@ export function validatePlaybook(data, { allowSecrets = false } = {}) {
 
       if (Array.isArray(steps)) {
         steps.forEach((step, sIdx) => {
-          if (!step || typeof step !== 'object') {
-            errors.push(`${prefix}.steps[${sIdx}] must be an object.`);
+          const sPrefix = `${prefix}.steps[${sIdx}]`;
+          if (!step || typeof step !== 'object' || Array.isArray(step)) {
+            errors.push(`${sPrefix} must be an object.`);
             return;
           }
           if (typeof step.title !== 'string' || !step.title.trim()) {
-            errors.push(`${prefix}.steps[${sIdx}].title must be a non-empty string.`);
+            errors.push(`${sPrefix}.title must be a non-empty string.`);
           }
-          if (typeof step.description !== 'string' || !step.description.trim()) {
-            errors.push(`${prefix}.steps[${sIdx}].description must be a non-empty string.`);
+          if (step.description !== undefined && typeof step.description !== 'string') {
+            errors.push(`${sPrefix}.description must be a string.`);
           }
           if (
             step.notes !== undefined &&
             (!Array.isArray(step.notes) || step.notes.some((n) => typeof n !== 'string'))
           ) {
-            errors.push(`${prefix}.steps[${sIdx}].notes must be an array of strings.`);
+            errors.push(`${sPrefix}.notes must be an array of strings.`);
+          }
+          if (step.inputs !== undefined) {
+            if (!Array.isArray(step.inputs)) {
+              errors.push(`${sPrefix}.inputs must be an array.`);
+            } else {
+              validateMediaList(step.inputs, `${sPrefix}.inputs`, errors);
+            }
+          }
+          if (step.prompts !== undefined) {
+            if (!Array.isArray(step.prompts)) {
+              errors.push(`${sPrefix}.prompts must be an array.`);
+            } else {
+              validatePromptList(step.prompts, `${sPrefix}.prompts`, errors);
+            }
+          }
+          if (step.results !== undefined) {
+            if (!Array.isArray(step.results)) {
+              errors.push(`${sPrefix}.results must be an array.`);
+            } else {
+              validateMediaList(step.results, `${sPrefix}.results`, errors, { allowMediaType: true });
+            }
           }
         });
       }
 
       if (Array.isArray(prompts)) {
-        prompts.forEach((prompt, pIdx) => {
-          const pPrefix = `${prefix}.prompts[${pIdx}]`;
-          if (!prompt || typeof prompt !== 'object') {
-            errors.push(`${pPrefix} must be an object.`);
-            return;
-          }
-          if (typeof prompt.label !== 'string' || !prompt.label.trim()) {
-            errors.push(`${pPrefix}.label must be a non-empty string.`);
-          }
-          if (typeof prompt.text !== 'string' || !prompt.text.trim()) {
-            errors.push(`${pPrefix}.text must be a non-empty string.`);
-          }
-          if (prompt.example !== undefined && prompt.example !== null) {
-            if (typeof prompt.example !== 'object' || Array.isArray(prompt.example)) {
-              errors.push(`${pPrefix}.example must be an object { label?, text }.`);
-            } else {
-              if (typeof prompt.example.text !== 'string' || !prompt.example.text.trim()) {
-                errors.push(`${pPrefix}.example.text must be a non-empty string.`);
-              }
-              if (
-                prompt.example.label !== undefined &&
-                (typeof prompt.example.label !== 'string' || !prompt.example.label.trim())
-              ) {
-                errors.push(`${pPrefix}.example.label must be a non-empty string when provided.`);
-              }
-            }
-          }
-          if (prompt.actionLink !== undefined && prompt.actionLink !== null) {
-            if (typeof prompt.actionLink !== 'object' || Array.isArray(prompt.actionLink)) {
-              errors.push(`${pPrefix}.actionLink must be an object { label, url }.`);
-            } else {
-              if (typeof prompt.actionLink.label !== 'string' || !prompt.actionLink.label.trim()) {
-                errors.push(`${pPrefix}.actionLink.label must be a non-empty string.`);
-              }
-              if (!isSafeUrl(prompt.actionLink.url)) {
-                errors.push(`${pPrefix}.actionLink.url must be a valid http(s) or #anchor URL.`);
-              }
-            }
-          }
-        });
+        validatePromptList(prompts, `${prefix}.prompts`, errors);
       }
 
       if (entry.images !== undefined) {
         if (!Array.isArray(entry.images)) {
           errors.push(`${prefix}.images must be an array.`);
         } else {
-          entry.images.forEach((img, iIdx) => {
-            const iPrefix = `${prefix}.images[${iIdx}]`;
-            if (!img || typeof img !== 'object') {
-              errors.push(`${iPrefix} must be an object.`);
-              return;
-            }
-            if (!isSafeUrl(img.src, { allowRelativeAssets: true })) {
-              errors.push(`${iPrefix}.src must be an http(s) URL or ./assets/... path.`);
-            }
-            if (img.alt !== undefined && typeof img.alt !== 'string') {
-              errors.push(`${iPrefix}.alt must be a string.`);
-            }
-            if (img.caption !== undefined && typeof img.caption !== 'string') {
-              errors.push(`${iPrefix}.caption must be a string.`);
-            }
-          });
+          validateMediaList(entry.images, `${prefix}.images`, errors);
         }
       }
     });
@@ -299,11 +373,16 @@ export function addEntry(playbook, rawEntry, { nowDate = todayIso(), allowSecret
   const baseSlug = rawEntry.id ? slugifyVietnamese(rawEntry.id) : slugifyVietnamese(rawEntry.title);
   const id = makeUniqueId(baseSlug, existingIds);
 
+  const tabs = Array.isArray(cloned.tabs) ? cloned.tabs : [];
+  const tabId = rawEntry.tab ?? (tabs[0]?.id ?? undefined);
+  const matchedTab = tabs.find((t) => t.id === tabId);
+
   const entry = {
     id,
+    ...(tabId ? { tab: tabId } : {}),
     type: rawEntry.type ?? (Array.isArray(rawEntry.steps) && rawEntry.steps.length > 0 ? 'workflow' : 'prompt'),
     title: String(rawEntry.title ?? '').trim(),
-    category: String(rawEntry.category ?? 'Chung').trim(),
+    category: String(rawEntry.category ?? matchedTab?.label ?? 'Chung').trim(),
     tags: Array.isArray(rawEntry.tags) ? rawEntry.tags.map((t) => String(t).trim()).filter(Boolean) : [],
     summary: typeof rawEntry.summary === 'string' ? rawEntry.summary.trim() : '',
     pinned: Boolean(rawEntry.pinned),
@@ -367,23 +446,37 @@ export function sortEntries(entries) {
   });
 }
 
-export function filterEntries(entries, { type, category, tag, query } = {}) {
+export function filterEntries(entries, { tab, type, category, tag, query } = {}) {
   const normQuery = query ? normalizeVietnamese(query).trim() : '';
   const normCategory = category ? normalizeVietnamese(category).trim() : '';
   const normTag = tag ? normalizeVietnamese(tag).trim() : '';
 
   return sortEntries(entries).filter((entry) => {
+    if (tab && tab !== 'all' && entry.tab !== tab) return false;
     if (type && type !== 'all' && entry.type !== type) return false;
     if (normCategory && normalizeVietnamese(entry.category) !== normCategory) return false;
     if (normTag && !(entry.tags ?? []).some((t) => normalizeVietnamese(t) === normTag)) return false;
     if (normQuery) {
       const haystackParts = [
         entry.id,
+        entry.tab,
         entry.title,
         entry.category,
         entry.summary,
         ...(entry.tags ?? []),
-        ...(entry.steps ?? []).flatMap((s) => [s.title, s.description, ...(s.notes ?? [])]),
+        ...(entry.steps ?? []).flatMap((s) => [
+          s.title,
+          s.description,
+          ...(s.notes ?? []),
+          ...(s.inputs ?? []).flatMap((i) => [i.label, i.caption, i.alt]),
+          ...(s.prompts ?? []).flatMap((p) => [
+            p.label,
+            p.text,
+            p.example?.label ?? '',
+            p.example?.text ?? '',
+          ]),
+          ...(s.results ?? []).flatMap((r) => [r.label, r.caption, r.alt]),
+        ]),
         ...(entry.prompts ?? []).flatMap((p) => [
           p.label,
           p.text,

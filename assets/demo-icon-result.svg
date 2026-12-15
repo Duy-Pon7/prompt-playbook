@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff9447"/>
+      <stop offset="100%" stop-color="#ff5500"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="#0d0d0d"/>
+  <rect x="24" y="24" width="752" height="402" rx="18" fill="#141414" stroke="#2f2f2f" stroke-width="2"/>
+  <rect x="285" y="90" width="230" height="230" rx="52" fill="url(#g1)"/>
+  <circle cx="400" cy="182" r="48" fill="#1a0a00"/>
+  <circle cx="384" cy="178" r="7" fill="#ff9447"/>
+  <circle cx="416" cy="178" r="7" fill="#ff9447"/>
+  <path d="M342 276 C355 236 445 236 458 276" fill="#1a0a00"/>
+  <text x="400" y="64" fill="#ff7a1a" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" letter-spacing="2">RESULT · GAME ICON 1:1</text>
+  <text x="400" y="376" fill="#d4d4d4" font-family="Arial, sans-serif" font-size="17" text-anchor="middle">Ảnh mẫu minh họa kết quả — thay bằng ảnh icon thật của bạn bất cứ lúc nào</text>
+</svg>

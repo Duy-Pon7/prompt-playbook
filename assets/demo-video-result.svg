@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="450" viewBox="0 0 960 450">
+  <rect width="960" height="450" fill="#101010"/>
+  <text x="480" y="52" fill="#ff7a1a" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" letter-spacing="2">GHÉP 3 TÀI NGUYÊN THÀNH START FRAME VIDEO GAMEPLAY</text>
+  <g font-family="Arial, sans-serif" text-anchor="middle">
+    <rect x="52" y="110" width="230" height="220" rx="14" fill="#181818" stroke="#3a3a3a" stroke-width="2"/>
+    <text x="167" y="160" fill="#ff7a1a" font-size="15" font-weight="700">@image1</text>
+    <text x="167" y="218" fill="#f3f3f3" font-size="18" font-weight="700">Nhân vật đủ góc</text>
+    <text x="167" y="250" fill="#9c9c9c" font-size="14">Từ Tab 2</text>
+
+    <text x="312" y="226" fill="#ff7a1a" font-size="30" font-weight="800">+</text>
+
+    <rect x="342" y="110" width="230" height="220" rx="14" fill="#181818" stroke="#3a3a3a" stroke-width="2"/>
+    <text x="457" y="160" fill="#ff7a1a" font-size="15" font-weight="700">@image2 &amp; @image3</text>
+    <text x="457" y="218" fill="#f3f3f3" font-size="18" font-weight="700">Nền trống + Đạo cụ</text>
+    <text x="457" y="250" fill="#9c9c9c" font-size="14">Từ Tab 3</text>
+
+    <text x="604" y="226" fill="#ff7a1a" font-size="30" font-weight="800">→</text>
+
+    <rect x="634" y="110" width="274" height="220" rx="14" fill="#1d140c" stroke="#ff7a1a" stroke-width="2.5"/>
+    <text x="771" y="160" fill="#ff7a1a" font-size="15" font-weight="700">START FRAME → VIDEO</text>
+    <text x="771" y="218" fill="#ffffff" font-size="19" font-weight="800">Cảnh Gameplay</text>
+    <text x="771" y="250" fill="#d4d4d4" font-size="14">Khóa nền · Giữ đúng nhân vật</text>
+  </g>
+  <text x="480" y="396" fill="#a8a8a8" font-family="Arial, sans-serif" font-size="16" text-anchor="middle">Nhấn vào bất kỳ ảnh nào trên trang để copy nhanh (Ctrl+V dán thẳng vào AI)</text>
+</svg>

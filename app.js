@@ -2,9 +2,8 @@ const COLLAPSE_THRESHOLD_PX = 290;
 
 const state = {
   playbook: null,
+  activeTab: 'all',
   query: '',
-  type: 'all',
-  category: 'all',
 };
 
 let toastTimer = null;
@@ -35,6 +34,12 @@ function isSafeUrl(url, allowRelativeAssets = false) {
   }
 }
 
+function isVideoMedia(item) {
+  if (item.mediaType === 'video') return true;
+  if (item.mediaType === 'image') return false;
+  return /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(item.src || '');
+}
+
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -52,7 +57,7 @@ function showToast(message) {
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     toast.classList.remove('show');
-  }, 2100);
+  }, 2200);
 }
 
 async function copyText(text, button, doneLabel, toastMsg) {
@@ -85,6 +90,55 @@ async function copyText(text, button, doneLabel, toastMsg) {
   }
 }
 
+async function imageToPngBlob(imgEl) {
+  if (!imgEl.complete || imgEl.naturalWidth === 0) {
+    await new Promise((resolve, reject) => {
+      imgEl.addEventListener('load', resolve, { once: true });
+      imgEl.addEventListener('error', reject, { once: true });
+    });
+  }
+  const width = imgEl.naturalWidth || imgEl.width || 800;
+  const height = imgEl.naturalHeight || imgEl.height || 450;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(imgEl, 0, 0, width, height);
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error('PNG conversion failed'));
+    }, 'image/png');
+  });
+}
+
+async function copyImageToClipboard(imgEl, cardEl, badgeEl) {
+  const flashCopied = (label, toastMsg) => {
+    cardEl.classList.add('copied');
+    if (badgeEl) badgeEl.textContent = label;
+    showToast(toastMsg);
+    setTimeout(() => {
+      cardEl.classList.remove('copied');
+      if (badgeEl) badgeEl.textContent = 'Copy ảnh';
+    }, 1800);
+  };
+
+  try {
+    if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+      const pngBlob = await imageToPngBlob(imgEl);
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+      flashCopied('Đã copy ảnh ✓', 'Đã copy ảnh — nhấn Ctrl+V để dán ngay');
+      return;
+    }
+    throw new Error('Clipboard image API unavailable');
+  } catch {
+    const absUrl = new URL(imgEl.getAttribute('src'), window.location.href).href;
+    await copyText(absUrl, null, '', 'Đã copy link ảnh (trình duyệt không hỗ trợ copy ảnh trực tiếp)');
+    flashCopied('Đã copy link', 'Đã copy link ảnh');
+  }
+}
+
 function sortEntries(entries) {
   return [...entries].sort((a, b) => {
     if (Boolean(a.pinned) !== Boolean(b.pinned)) {
@@ -94,21 +148,43 @@ function sortEntries(entries) {
   });
 }
 
+function getTabMap() {
+  const map = new Map();
+  for (const tab of state.playbook?.tabs ?? []) {
+    map.set(tab.id, tab);
+  }
+  return map;
+}
+
 function getFilteredEntries() {
   const entries = sortEntries(state.playbook?.entries ?? []);
   const normQuery = normalizeVi(state.query).trim();
 
   return entries.filter((entry) => {
-    if (state.type !== 'all' && entry.type !== state.type) return false;
-    if (state.category !== 'all' && entry.category !== state.category) return false;
+    if (!normQuery && state.activeTab !== 'all' && entry.tab !== state.activeTab) {
+      return false;
+    }
     if (normQuery) {
       const parts = [
         entry.id,
+        entry.tab,
         entry.title,
         entry.category,
         entry.summary,
         ...(entry.tags ?? []),
-        ...(entry.steps ?? []).flatMap((s) => [s.title, s.description, ...(s.notes ?? [])]),
+        ...(entry.steps ?? []).flatMap((s) => [
+          s.title,
+          s.description,
+          ...(s.notes ?? []),
+          ...(s.inputs ?? []).flatMap((i) => [i.label, i.caption, i.alt]),
+          ...(s.prompts ?? []).flatMap((p) => [
+            p.label,
+            p.text,
+            p.example?.label ?? '',
+            p.example?.text ?? '',
+          ]),
+          ...(s.results ?? []).flatMap((r) => [r.label, r.caption, r.alt]),
+        ]),
         ...(entry.prompts ?? []).flatMap((p) => [
           p.label,
           p.text,
@@ -122,15 +198,25 @@ function getFilteredEntries() {
   });
 }
 
+function syncUrlTab(tabId) {
+  const url = new URL(window.location.href);
+  if (tabId && tabId !== 'all') {
+    url.searchParams.set('tab', tabId);
+  } else {
+    url.searchParams.delete('tab');
+  }
+  history.replaceState(null, '', url.pathname + url.search + url.hash);
+}
+
 function renderSiteChrome(playbook) {
   const site = playbook.site ?? {};
   const brand = site.brand || "Duy's Playbook";
-  document.title = `${brand} — Kho Prompt & Cách Làm`;
+  document.title = `${brand} — Kho Prompt & Quy Trình Làm Game`;
 
   document.getElementById('brand-name').textContent = brand;
   document.getElementById('brand-avatar').textContent = brand.trim().charAt(0).toUpperCase() || 'D';
   document.getElementById('hero-line-1').textContent = site.heroLine1 || 'KHO PROMPT &';
-  document.getElementById('hero-line-2').textContent = site.heroLine2 || 'CÁCH LÀM CỦA DUY';
+  document.getElementById('hero-line-2').textContent = site.heroLine2 || 'QUY TRÌNH LÀM GAME';
   document.getElementById('hero-subtitle').textContent = site.subtitle || '';
   document.getElementById('footer-note').textContent = site.footerNote || brand;
 
@@ -149,51 +235,68 @@ function renderSiteChrome(playbook) {
   }
 }
 
-function renderCategoryFilters(playbook) {
-  const container = document.getElementById('category-filters');
-  container.replaceChildren();
+function renderTabBar() {
+  const bar = document.getElementById('main-tabs');
+  bar.replaceChildren();
+  const tabs = state.playbook?.tabs ?? [];
+  const entries = state.playbook?.entries ?? [];
 
-  const categories = [...new Set((playbook.entries ?? []).map((e) => e.category).filter(Boolean))];
-  if (categories.length === 0) return;
-
-  const allBtn = el('button', `chip${state.category === 'all' ? ' active' : ''}`, 'Mọi chủ đề');
-  allBtn.type = 'button';
-  allBtn.addEventListener('click', () => {
-    state.category = 'all';
-    syncFilterButtons();
-    renderMain();
-  });
-  container.appendChild(allBtn);
-
-  for (const cat of categories) {
-    const btn = el('button', `chip${state.category === cat ? ' active' : ''}`, cat);
+  tabs.forEach((tab, idx) => {
+    const count = entries.filter((e) => e.tab === tab.id).length;
+    const isActive = !state.query.trim() && state.activeTab === tab.id;
+    const btn = el('button', `main-tab${isActive ? ' active' : ''}`);
     btn.type = 'button';
-    btn.dataset.category = cat;
+    btn.role = 'tab';
+    btn.setAttribute('aria-selected', String(isActive));
+    btn.dataset.tab = tab.id;
+
+    const left = el('span');
+    left.style.display = 'inline-flex';
+    left.style.alignItems = 'center';
+    left.style.gap = '8px';
+    left.appendChild(el('span', 'tab-num', String(idx + 1).padStart(2, '0')));
+    left.appendChild(el('span', '', tab.label));
+
+    btn.appendChild(left);
+    btn.appendChild(el('span', 'tab-count', String(count)));
+
     btn.addEventListener('click', () => {
-      state.category = state.category === cat ? 'all' : cat;
-      syncFilterButtons();
+      state.activeTab = tab.id;
+      if (state.query) {
+        state.query = '';
+        document.getElementById('search-input').value = '';
+        document.getElementById('search-clear').hidden = true;
+      }
+      syncUrlTab(tab.id);
+      renderTabBar();
       renderMain();
     });
-    container.appendChild(btn);
-  }
+    bar.appendChild(btn);
+  });
+
+  const allActive = !state.query.trim() && state.activeTab === 'all';
+  const allBtn = el('button', `main-tab all-tab${allActive ? ' active' : ''}`);
+  allBtn.type = 'button';
+  allBtn.role = 'tab';
+  allBtn.setAttribute('aria-selected', String(allActive));
+  allBtn.dataset.tab = 'all';
+  allBtn.appendChild(el('span', '', 'Tất cả'));
+  allBtn.appendChild(el('span', 'tab-count', String(entries.length)));
+  allBtn.addEventListener('click', () => {
+    state.activeTab = 'all';
+    syncUrlTab('all');
+    renderTabBar();
+    renderMain();
+  });
+  bar.appendChild(allBtn);
 }
 
-function syncFilterButtons() {
-  document.querySelectorAll('#type-filters .chip').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.type === state.type);
-  });
-  document.querySelectorAll('#category-filters .chip').forEach((btn) => {
-    const cat = btn.dataset.category || 'all';
-    btn.classList.toggle('active', cat === state.category);
-  });
-}
-
-function renderTools(playbook, isFiltering) {
+function renderTools(playbook, hideTools) {
   const section = document.getElementById('tools-section');
   const grid = document.getElementById('tools-grid');
   const tools = playbook.tools ?? [];
 
-  if (isFiltering || tools.length === 0) {
+  if (hideTools || tools.length === 0) {
     section.hidden = true;
     return;
   }
@@ -210,15 +313,73 @@ function renderTools(playbook, isFiltering) {
       card.target = '_blank';
       card.rel = 'noopener noreferrer';
     }
-
     const top = el('div');
     top.appendChild(el('h3', '', tool.name));
     top.appendChild(el('p', '', tool.description));
-
-    const link = el('span', 'tool-link', `${tool.linkLabel} →`);
-    card.append(top, link);
+    card.append(top, el('span', 'tool-link', `${tool.linkLabel} →`));
     grid.appendChild(card);
   }
+}
+
+function buildMediaGrid(items, fallbackAlt) {
+  const valid = items.filter((item) => isSafeUrl(item.src, true));
+  if (valid.length === 0) return null;
+
+  const grid = el('div', `media-grid${valid.length === 1 ? ' single' : ''}`);
+
+  for (const item of valid) {
+    const isVideo = isVideoMedia(item);
+    const figure = el('figure', `media-card${isVideo ? '' : ' clickable'}`);
+    const frame = el('div', 'media-frame');
+
+    if (isVideo) {
+      const video = document.createElement('video');
+      video.src = item.src;
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      frame.appendChild(video);
+    } else {
+      const img = document.createElement('img');
+      if (/^https?:\/\//i.test(item.src)) {
+        img.crossOrigin = 'anonymous';
+      }
+      img.src = item.src;
+      img.alt = item.alt || item.label || item.caption || fallbackAlt;
+      img.loading = 'lazy';
+      frame.appendChild(img);
+
+      const pill = el('span', 'copy-img-pill', 'Copy ảnh');
+      frame.appendChild(pill);
+
+      figure.tabIndex = 0;
+      figure.setAttribute('role', 'button');
+      figure.setAttribute('aria-label', `Nhấn để copy ảnh: ${item.label || item.caption || fallbackAlt}`);
+      figure.title = 'Nhấn vào ảnh để copy nhanh';
+
+      const triggerCopy = () => copyImageToClipboard(img, figure, pill);
+      figure.addEventListener('click', triggerCopy);
+      figure.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerCopy();
+        }
+      });
+    }
+
+    figure.appendChild(frame);
+
+    if (item.label || item.caption) {
+      const cap = el('figcaption', 'media-cap');
+      if (item.label) cap.appendChild(el('span', 'media-cap-title', item.label));
+      if (item.caption) cap.appendChild(el('span', 'media-cap-sub', item.caption));
+      figure.appendChild(cap);
+    }
+
+    grid.appendChild(figure);
+  }
+
+  return grid;
 }
 
 function buildPromptCard(prompt, { isExample = false } = {}) {
@@ -299,13 +460,12 @@ function applyCollapsibleBehavior() {
   });
 }
 
-function buildEntrySegment(entry, indexNum) {
+function buildEntrySegment(entry, indexNum, tabMap) {
   const section = el('section', 'segment');
   section.id = entry.id;
 
   const head = el('div', 'seg-head');
-  const numStr = String(indexNum).padStart(2, '0');
-  head.appendChild(el('span', 'seg-n', numStr));
+  head.appendChild(el('span', 'seg-n', String(indexNum).padStart(2, '0')));
 
   const titleWrap = el('div', 'seg-title-wrap');
   const titleRow = el('div', 'seg-title-row');
@@ -326,16 +486,11 @@ function buildEntrySegment(entry, indexNum) {
   if (entry.pinned) {
     meta.appendChild(el('span', 'badge pin', 'Ghim'));
   }
-  meta.appendChild(
-    el(
-      'span',
-      `badge type-${entry.type}`,
-      entry.type === 'workflow' ? 'Cách làm' : 'Prompt'
-    )
-  );
-  meta.appendChild(el('span', 'meta-cat', entry.category));
+  const tabObj = tabMap.get(entry.tab);
+  if (tabObj) {
+    meta.appendChild(el('span', 'badge tab-pill', tabObj.label));
+  }
   if (entry.updatedAt) {
-    meta.appendChild(el('span', 'meta-dot', '·'));
     meta.appendChild(el('span', 'meta-date', `Cập nhật ${entry.updatedAt}`));
   }
 
@@ -349,6 +504,7 @@ function buildEntrySegment(entry, indexNum) {
         state.query = tag;
         input.value = tag;
         document.getElementById('search-clear').hidden = false;
+        renderTabBar();
         renderMain();
       });
       tagList.appendChild(tagBtn);
@@ -366,11 +522,19 @@ function buildEntrySegment(entry, indexNum) {
 
   if (entry.steps?.length) {
     const stepsBlock = el('div', 'steps-block');
-    stepsBlock.appendChild(el('p', 'steplbl', 'Quy trình & các bước'));
-    for (const step of entry.steps) {
+    entry.steps.forEach((step, sIdx) => {
       const card = el('article', 'step-card');
-      card.appendChild(el('h3', '', step.title));
-      card.appendChild(el('p', '', step.description));
+      card.id = `${entry.id}--step-${sIdx + 1}`;
+
+      const stepHead = el('div', 'step-head');
+      stepHead.appendChild(el('span', 'step-badge', `Bước ${String(sIdx + 1).padStart(2, '0')}`));
+      stepHead.appendChild(el('h3', '', step.title));
+      card.appendChild(stepHead);
+
+      if (step.description) {
+        card.appendChild(el('p', 'step-desc', step.description));
+      }
+
       if (step.notes?.length) {
         const ul = el('ul', 'step-notes');
         for (const note of step.notes) {
@@ -378,13 +542,57 @@ function buildEntrySegment(entry, indexNum) {
         }
         card.appendChild(ul);
       }
+
+      if (step.inputs?.length) {
+        const inputGrid = buildMediaGrid(step.inputs, `${step.title} - tài nguyên`);
+        if (inputGrid) {
+          const sub = el('div', 'step-subblock');
+          const lbl = el('div', 'steplbl');
+          lbl.appendChild(el('span', '', 'Tài nguyên ảnh đầu vào (Input)'));
+          lbl.appendChild(el('span', 'hint', 'Nhấn ảnh để copy nhanh'));
+          sub.append(lbl, inputGrid);
+          card.appendChild(sub);
+        }
+      }
+
+      if (step.prompts?.length) {
+        const sub = el('div', 'step-subblock');
+        sub.appendChild(el('div', 'steplbl', 'Prompt của bước này'));
+        const pBlock = el('div', 'prompts-block');
+        for (const prompt of step.prompts) {
+          const group = el('div', 'prompt-group');
+          group.appendChild(buildPromptCard(prompt, { isExample: false }));
+          if (prompt.example?.text) {
+            group.appendChild(buildPromptCard(prompt.example, { isExample: true }));
+          }
+          pBlock.appendChild(group);
+        }
+        sub.appendChild(pBlock);
+        card.appendChild(sub);
+      }
+
+      if (step.results?.length) {
+        const resGrid = buildMediaGrid(step.results, `${step.title} - kết quả`);
+        if (resGrid) {
+          const sub = el('div', 'step-subblock');
+          const hasImage = step.results.some((r) => !isVideoMedia(r));
+          const lbl = el('div', 'steplbl');
+          lbl.appendChild(el('span', '', 'Kết quả (Result)'));
+          if (hasImage) {
+            lbl.appendChild(el('span', 'hint', 'Nhấn ảnh để copy nhanh'));
+          }
+          sub.append(lbl, resGrid);
+          card.appendChild(sub);
+        }
+      }
+
       stepsBlock.appendChild(card);
-    }
+    });
     section.appendChild(stepsBlock);
   }
 
   if (entry.prompts?.length) {
-    const promptsBlock = el('div', 'prompts-block');
+    const promptsBlock = el('div', 'prompts-block top-level');
     for (const prompt of entry.prompts) {
       const group = el('div', 'prompt-group');
       group.appendChild(buildPromptCard(prompt, { isExample: false }));
@@ -397,39 +605,25 @@ function buildEntrySegment(entry, indexNum) {
   }
 
   if (entry.images?.length) {
-    const validImages = entry.images.filter((img) => isSafeUrl(img.src, true));
-    if (validImages.length) {
-      const grid = el('div', 'media-grid');
-      for (const imgData of validImages) {
-        const fig = el('figure', 'media');
-        const img = document.createElement('img');
-        img.src = imgData.src;
-        img.alt = imgData.alt || imgData.caption || entry.title;
-        img.loading = 'lazy';
-        fig.appendChild(img);
-        if (imgData.caption) {
-          fig.appendChild(el('figcaption', '', imgData.caption));
-        }
-        grid.appendChild(fig);
-      }
-      section.appendChild(grid);
+    const legacyGrid = buildMediaGrid(entry.images, entry.title);
+    if (legacyGrid) {
+      const sub = el('div', 'step-subblock');
+      const lbl = el('div', 'steplbl');
+      lbl.appendChild(el('span', '', 'Ảnh tham chiếu / Kết quả'));
+      lbl.appendChild(el('span', 'hint', 'Nhấn ảnh để copy nhanh'));
+      sub.append(lbl, legacyGrid);
+      section.appendChild(sub);
     }
   }
 
   return section;
 }
 
-function renderTocAndPills(entries, showToolsLink) {
+function renderTocAndPills(entries) {
   const tocList = document.getElementById('toc-list');
   const mobilePills = document.getElementById('mobile-pills');
   tocList.replaceChildren();
   mobilePills.replaceChildren();
-
-  if (showToolsLink) {
-    const toolsLink = el('a', 'toc-item', 'Công cụ & lối tắt');
-    toolsLink.href = '#tools-section';
-    tocList.appendChild(toolsLink);
-  }
 
   entries.forEach((entry, idx) => {
     const numStr = String(idx + 1).padStart(2, '0');
@@ -441,16 +635,11 @@ function renderTocAndPills(entries, showToolsLink) {
     link.appendChild(el('span', '', entry.title));
     tocList.appendChild(link);
 
-    const subLabels = [
-      ...(entry.steps ?? []).slice(0, 3).map((s) => s.title),
-      ...(entry.prompts ?? []).slice(0, 2).map((p) => p.label),
-    ].slice(0, 3);
-
-    for (const sub of subLabels) {
-      const subLink = el('a', 'toc-sub', sub);
-      subLink.href = `#${entry.id}`;
+    (entry.steps ?? []).forEach((step, sIdx) => {
+      const subLink = el('a', 'toc-sub', step.title);
+      subLink.href = `#${entry.id}--step-${sIdx + 1}`;
       tocList.appendChild(subLink);
-    }
+    });
 
     const pill = el('a');
     pill.href = `#${entry.id}`;
@@ -491,54 +680,64 @@ function setupScrollSpy() {
 
 function renderMain() {
   if (!state.playbook) return;
+  const tabMap = getTabMap();
   const totalCount = (state.playbook.entries ?? []).length;
   const entries = getFilteredEntries();
-  const isFiltering =
-    state.type !== 'all' || state.category !== 'all' || state.query.trim() !== '';
+  const isSearching = state.query.trim() !== '';
 
-  const countLabel = isFiltering
+  const tabDescEl = document.getElementById('tab-desc');
+  if (isSearching) {
+    tabDescEl.textContent = `Đang tìm "${state.query.trim()}" trên cả 4 tab — tìm thấy ${entries.length} mục.`;
+  } else if (state.activeTab === 'all') {
+    tabDescEl.textContent = 'Đang hiển thị toàn bộ các mục ở cả 4 tab chính.';
+  } else {
+    const activeTabObj = tabMap.get(state.activeTab);
+    tabDescEl.textContent = activeTabObj?.description || '';
+  }
+
+  document.getElementById('entry-count').textContent = isSearching
     ? `${entries.length} / ${totalCount} mục khớp`
     : `${totalCount} mục đã lưu`;
-  document.getElementById('entry-count').textContent = countLabel;
 
-  const showTools = !isFiltering && (state.playbook.tools?.length ?? 0) > 0;
-  renderTools(state.playbook, isFiltering);
+  renderTools(state.playbook, isSearching || state.activeTab !== 'all');
 
   const root = document.getElementById('entries-root');
   root.replaceChildren();
 
   if (entries.length === 0) {
     const empty = el('div', 'state-card');
-    empty.appendChild(el('h3', '', 'Không tìm thấy mục nào'));
+    empty.appendChild(el('h3', '', isSearching ? 'Không tìm thấy mục nào' : 'Tab này chưa có mục nào'));
     empty.appendChild(
       el(
         'p',
         '',
-        'Thử đổi từ khóa hoặc xóa bộ lọc để xem lại toàn bộ prompt và cách làm đã lưu.'
+        isSearching
+          ? 'Thử đổi từ khóa hoặc xóa ô tìm kiếm để quay lại tab đang xem.'
+          : 'Bạn chỉ cần nhắn Antigravity thêm prompt hoặc quy trình vào tab này là xong.'
       )
     );
-    const resetBtn = el('button', 'copy', 'Xóa bộ lọc');
-    resetBtn.type = 'button';
-    resetBtn.addEventListener('click', () => {
-      state.query = '';
-      state.type = 'all';
-      state.category = 'all';
-      document.getElementById('search-input').value = '';
-      document.getElementById('search-clear').hidden = true;
-      syncFilterButtons();
-      renderMain();
-    });
-    empty.appendChild(resetBtn);
+    if (isSearching) {
+      const resetBtn = el('button', 'copy', 'Xóa tìm kiếm');
+      resetBtn.type = 'button';
+      resetBtn.addEventListener('click', () => {
+        state.query = '';
+        document.getElementById('search-input').value = '';
+        document.getElementById('search-clear').hidden = true;
+        renderTabBar();
+        renderMain();
+      });
+      empty.appendChild(resetBtn);
+    }
     root.appendChild(empty);
-    renderTocAndPills([], showTools);
+    renderTocAndPills([]);
     return;
   }
 
   entries.forEach((entry, idx) => {
-    root.appendChild(buildEntrySegment(entry, idx + 1));
+    root.appendChild(buildEntrySegment(entry, idx + 1, tabMap));
   });
 
-  renderTocAndPills(entries, showTools);
+  renderTocAndPills(entries);
   requestAnimationFrame(() => {
     applyCollapsibleBehavior();
     setupScrollSpy();
@@ -552,6 +751,7 @@ function bindEvents() {
   searchInput.addEventListener('input', (e) => {
     state.query = e.target.value;
     clearBtn.hidden = state.query.length === 0;
+    renderTabBar();
     renderMain();
   });
 
@@ -560,15 +760,8 @@ function bindEvents() {
     searchInput.value = '';
     clearBtn.hidden = true;
     searchInput.focus();
+    renderTabBar();
     renderMain();
-  });
-
-  document.querySelectorAll('#type-filters .chip').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.type = btn.dataset.type || 'all';
-      syncFilterButtons();
-      renderMain();
-    });
   });
 
   document.addEventListener('keydown', (e) => {
@@ -600,14 +793,31 @@ async function init() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     state.playbook = await res.json();
     renderSiteChrome(state.playbook);
-    renderCategoryFilters(state.playbook);
-    syncFilterButtons();
+
+    const tabs = state.playbook.tabs ?? [];
+    const params = new URLSearchParams(window.location.search);
+    const hashId = window.location.hash ? window.location.hash.slice(1).split('--step-')[0] : '';
+    const hashEntry = hashId
+      ? (state.playbook.entries ?? []).find((e) => e.id === hashId)
+      : null;
+
+    if (hashEntry?.tab) {
+      state.activeTab = hashEntry.tab;
+    } else if (params.get('tab') && (params.get('tab') === 'all' || tabs.some((t) => t.id === params.get('tab')))) {
+      state.activeTab = params.get('tab');
+    } else if (tabs.length > 0) {
+      state.activeTab = tabs[0].id;
+    } else {
+      state.activeTab = 'all';
+    }
+
+    renderTabBar();
     renderMain();
 
     if (window.location.hash) {
       const target = document.getElementById(window.location.hash.slice(1));
       if (target) {
-        setTimeout(() => target.scrollIntoView({ behavior: 'smooth' }), 80);
+        setTimeout(() => target.scrollIntoView({ behavior: 'smooth' }), 90);
       }
     }
   } catch (err) {

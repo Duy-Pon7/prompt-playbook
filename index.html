@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Duy's Playbook — Kho Prompt &amp; Cách Làm</title>
+    <title>Duy's Playbook — Kho Prompt &amp; Quy Trình Làm Game</title>
     <meta
       name="description"
-      content="Kho lưu trữ prompt và quy trình làm việc cá nhân — tìm nhanh, copy gọn, cập nhật trực tiếp qua Antigravity."
+      content="Kho lưu trữ prompt, ảnh tài nguyên và quy trình làm game 4 bước đồng bộ — tìm nhanh, nhấn ảnh copy liền, cập nhật trực tiếp qua Antigravity."
     />
     <meta name="theme-color" content="#000000" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,14 +45,17 @@
       <section class="hero">
         <h1 class="hero-title">
           <span id="hero-line-1">KHO PROMPT &amp;</span>
-          <span class="accent" id="hero-line-2">CÁCH LÀM CỦA DUY</span>
+          <span class="accent" id="hero-line-2">QUY TRÌNH LÀM GAME</span>
         </h1>
         <p class="lede" id="hero-subtitle">
-          Nơi lưu toàn bộ prompt, quy trình làm việc và ghi chú cá nhân — tìm nhanh, copy gọn, cập nhật trực tiếp qua Antigravity.
+          Chia gọn 4 khâu đồng bộ: Icon game · Nhân vật đủ góc · Tài nguyên &amp; Nền · Video gameplay.
         </p>
 
-        <div class="controls" role="search" aria-label="Tìm kiếm và lọc nội dung">
-          <div class="search-box">
+        <nav class="tab-bar" id="main-tabs" role="tablist" aria-label="4 mục chính"></nav>
+
+        <div class="toolbar">
+          <p class="tab-desc" id="tab-desc"></p>
+          <div class="search-box" role="search" aria-label="Tìm kiếm prompt và cách làm">
             <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="11" cy="11" r="7"></circle>
               <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
@@ -60,23 +63,13 @@
             <input
               id="search-input"
               type="search"
-              placeholder="Tìm prompt, cách làm, tag... (/)"
+              placeholder="Tìm xuyên suốt 4 tab... (/)"
               autocomplete="off"
               spellcheck="false"
             />
             <button id="search-clear" class="search-clear" type="button" hidden aria-label="Xóa từ khóa">
               ×
             </button>
-          </div>
-
-          <div class="filter-row">
-            <div class="filter-group" id="type-filters" role="group" aria-label="Lọc theo loại">
-              <button type="button" class="chip active" data-type="all">Tất cả</button>
-              <button type="button" class="chip" data-type="prompt">Prompt</button>
-              <button type="button" class="chip" data-type="workflow">Cách làm</button>
-            </div>
-            <div class="filter-divider" aria-hidden="true"></div>
-            <div class="filter-group" id="category-filters" role="group" aria-label="Lọc theo danh mục"></div>
           </div>
         </div>
 

@@ -3,132 +3,224 @@
   "site": {
     "brand": "Duy's Playbook",
     "heroLine1": "KHO PROMPT &",
-    "heroLine2": "CÁCH LÀM CỦA DUY",
-    "subtitle": "Nơi lưu toàn bộ prompt, quy trình làm việc và ghi chú cá nhân — tìm nhanh, copy gọn, cập nhật trực tiếp qua Antigravity.",
+    "heroLine2": "QUY TRÌNH LÀM GAME",
+    "subtitle": "Chia gọn 4 khâu đồng bộ: Icon game · Nhân vật đủ góc · Tài nguyên & Nền · Video gameplay. Nhấn ảnh để copy nhanh, cập nhật trực tiếp qua Antigravity.",
     "githubUrl": "https://github.com/Duy-Pon7/prompt-playbook",
-    "footerNote": "Duy's Playbook · Chạy miễn phí trên GitHub Pages"
+    "footerNote": "Duy's Playbook · Cập nhật trực tiếp qua Antigravity"
   },
-  "tools": [
+  "tabs": [
     {
-      "name": "Antigravity",
-      "description": "Ra lệnh trực tiếp trong bất kỳ cuộc chat nào để thêm, sửa hoặc đọc lại các prompt & cách làm đang lưu ở đây.",
-      "linkLabel": "Xem cách dùng",
-      "url": "#cach-dung-kho-prompt-voi-antigravity"
+      "id": "tao-icon-game",
+      "label": "Tạo icon game",
+      "description": "Quy trình và bộ prompt tạo icon / logo game đồng bộ nét vẽ, nổi bật rõ ràng ở kích thước nhỏ."
     },
     {
-      "name": "Kho GitHub (Lịch sử)",
-      "description": "Toàn bộ dữ liệu lưu dạng JSON gọn gàng trên GitHub, tự động giữ lịch sử chỉnh sửa và miễn phí trọn đời.",
-      "linkLabel": "Mở kho GitHub",
-      "url": "https://github.com/Duy-Pon7/prompt-playbook"
+      "id": "nhan-vat-du-goc",
+      "label": "Nhân vật đủ góc",
+      "description": "Tạo bảng nhân vật đa góc nhìn (chính diện, 3/4, nghiêng, sau lưng, đổi skin) cùng tỷ lệ để tái sử dụng cho game và video."
+    },
+    {
+      "id": "tai-nguyen-nen-game",
+      "label": "Tài nguyên & Nền game",
+      "description": "Tạo vật phẩm, đạo cụ, UI và phông nền trống (location plate) khóa góc máy để dùng lặp lại xuyên suốt nhiều video."
+    },
+    {
+      "id": "lam-video-gameplay",
+      "label": "Làm video gameplay",
+      "description": "Ghép nhân vật (Tab 2) + tài nguyên & nền (Tab 3) thành Start Frame rồi xuất clip gameplay đồng nhất bối cảnh."
     }
   ],
+  "tools": [],
   "entries": [
     {
-      "id": "cach-dung-kho-prompt-voi-antigravity",
+      "id": "quy-trinh-tao-icon-game-dong-bo",
+      "tab": "tao-icon-game",
       "type": "workflow",
-      "title": "Cách thêm & đọc dữ liệu trang này bằng Antigravity",
-      "category": "Hệ thống",
+      "title": "Quy trình tạo Icon Game nổi bật & đồng bộ style",
+      "category": "Tạo icon game",
       "tags": [
-        "antigravity",
-        "workflow",
-        "huong-dan"
+        "icon",
+        "game-art",
+        "1-1"
       ],
-      "summary": "Quy trình chuẩn để lưu prompt hoặc cách làm mới lên trang web này từ bất kỳ cuộc trò chuyện nào trong Antigravity — không cần mở thư mục dự án, không cần thao tác tay.",
+      "summary": "Khung mẫu chia theo từng bước có ảnh tham chiếu, prompt tạo icon và ảnh kết quả — bạn có thể bảo Antigravity thay bằng bộ prompt và ảnh thật của mình bất cứ lúc nào.",
       "pinned": true,
       "steps": [
         {
-          "title": "Bước 1: Ra lệnh thêm mới trong chat",
-          "description": "Khi vừa có một prompt hay hoặc vừa làm xong một cách làm đáng nhớ, chỉ cần nhắn cho Antigravity thêm vào web. Antigravity sẽ tự cấu trúc, kiểm tra hợp lệ và đẩy lên online.",
+          "title": "Bước 1: Chuẩn bị ảnh mẫu & chốt bố cục Icon 1:1",
+          "description": "Đưa ảnh nhân vật hoặc biểu tượng gốc làm @image1, giữ chủ thể lớn chiếm 70–80% khung vuông và tách nền tương phản cao để nhìn rõ khi thu nhỏ trên điện thoại.",
           "notes": [
-            "Skill toàn cục đã được cài sẵn nên dùng được trong mọi cuộc trò chuyện mới.",
-            "Sau khi đẩy lên, web tự cập nhật sau khoảng 30–60 giây (nhấn tải lại trang để thấy ngay)."
-          ]
-        },
-        {
-          "title": "Bước 2: Hỏi lại dữ liệu đang có sẵn",
-          "description": "Bất cứ lúc nào cần lấy lại prompt cũ hoặc xem mình từng làm việc gì như thế nào, chỉ cần bảo Antigravity vào đọc kho prompt và lọc theo chủ đề.",
-          "notes": [
-            "Antigravity đọc thẳng từ kho dữ liệu mới nhất nên không sợ quên hay nhầm phiên bản.",
-            "Lưu ý: Không lưu mật khẩu hay API key thật vì trang chạy trên GitHub Pages công khai."
+            "Nhấn trực tiếp vào ảnh bên dưới để copy nhanh rồi Ctrl+V dán thẳng vào công cụ tạo ảnh.",
+            "Tránh nhồi quá nhiều chữ nhỏ hoặc chi tiết vụn trong icon."
+          ],
+          "inputs": [
+            {
+              "label": "Tài nguyên ảnh mẫu (@image1)",
+              "src": "./assets/demo-icon-input.svg",
+              "alt": "Ảnh tham chiếu bố cục icon 1:1",
+              "caption": "Dùng làm @image1 để khóa bố cục trung tâm"
+            }
+          ],
+          "prompts": [
+            {
+              "label": "Prompt tạo Icon Game chuẩn (1:1)",
+              "text": "REFERENCES\n@image1: Subject identity and silhouette only. Ignore original background and lighting.\n\nICON DESIGN\nSquare 1:1 mobile game app icon featuring the character/emblem from @image1 centered in a dynamic close-up framing (subject fills 75% of the frame).\nStrong readable silhouette, clean thick-to-medium outlines, bold high-contrast focal lighting, expressive eyes/pose facing slightly three-quarter toward camera.\nSimple radial/dark-accented background that makes the foreground pop even at 64x64px.\n\nSTYLE & FINISH\nKeep exact colour palette, linework weight, and shading style consistent with our master game art guide.\n\nEXCLUSIONS\nNo text, no watermarks, no tiny cluttered props, no thin unreadable details, no glossy generic stock look.",
+              "example": {
+                "label": "Ví dụ ghi chú khi gửi kèm",
+                "text": "Thay nền thành màu cam cháy chuyển tối, thêm viền sáng nhẹ quanh vai nhân vật để tách nền mạnh hơn."
+              }
+            }
+          ],
+          "results": [
+            {
+              "label": "Kết quả minh họa (Result)",
+              "src": "./assets/demo-icon-result.svg",
+              "alt": "Ảnh kết quả mẫu icon game 1:1",
+              "caption": "Kết quả mẫu 1:1 — nhấn vào ảnh để copy nhanh",
+              "mediaType": "image"
+            }
           ]
         }
       ],
-      "prompts": [
-        {
-          "label": "Câu lệnh mẫu để lưu nhanh vào web",
-          "text": "Thêm prompt và cách làm vừa rồi vào trang web prompt của tôi nhé. Tự đặt tiêu đề gọn, chọn danh mục + tag phù hợp rồi đẩy lên online giúp tôi luôn.",
-          "example": {
-            "label": "Ví dụ thực tế",
-            "text": "Lưu lại cách viết prompt tạo giao diện web tối giản ở trên vào mục Design trên trang prompt của tôi."
-          }
-        },
-        {
-          "label": "Câu lệnh mẫu để đọc & dùng lại dữ liệu cũ",
-          "text": "Vào trang web prompt của tôi đọc xem đang có những prompt hoặc cách làm nào liên quan đến [chủ đề], rồi áp dụng cái phù hợp nhất cho yêu cầu này."
-        }
-      ],
+      "prompts": [],
       "images": [],
       "createdAt": "2026-12-15",
       "updatedAt": "2026-12-15"
     },
     {
-      "id": "prompt-phan-tich-va-len-ke-hoach-tinh-nang",
-      "type": "prompt",
-      "title": "Prompt phân tích yêu cầu & lập kế hoạch trước khi làm",
-      "category": "Lập trình",
-      "tags": [
-        "planning",
-        "architecture",
-        "code"
-      ],
-      "summary": "Dùng trước khi bắt đầu một tính năng hoặc dự án mới để AI hỏi rõ chỗ mơ hồ, đề xuất các phương án có đánh đổi và tránh code lan man.",
-      "pinned": false,
-      "steps": [],
-      "prompts": [
-        {
-          "label": "Prompt chính (dài — bấm xem toàn bộ để đọc hết)",
-          "text": "Bạn là một kỹ sư phần mềm thực tế, ưu tiên giải pháp đơn giản, bền vững và dễ bảo trì.\n\nTôi đang muốn làm tính năng/dự án sau:\n[MÔ TẢ Ý TƯỞNG CỦA BẠN Ở ĐÂY]\n\nTrước khi viết bất kỳ dòng code nào, hãy làm đúng 4 bước sau:\n1. Tóm tắt lại mục tiêu cốt lõi theo cách bạn hiểu để chắc chắn không lệch ý.\n2. Chỉ ra tối đa 3 điểm quan trọng nhất đang còn mơ hồ (nếu đoán sai sẽ ảnh hưởng lớn tới kiến trúc) và hỏi tôi ngắn gọn.\n3. Đề xuất 2–3 phương án kỹ thuật thực tế kèm:\n   - Cách hoạt động ngắn gọn\n   - Ưu điểm & đánh đổi rõ ràng\n   - Chi phí vận hành (ưu tiên phương án miễn phí nếu phù hợp)\n   - Phương án bạn khuyên chọn và lý do\n4. Sau khi tôi chốt phương án, hãy chia thành danh sách các bước nhỏ có thể kiểm chứng từng bước một.\n\nQuy tắc bắt buộc:\n- Trả lời bằng tiếng Việt tự nhiên, súc tích, không dùng thuật ngữ rườm rà khi không cần thiết.\n- Không tự ý thêm tính năng ngoài yêu cầu (YAGNI).\n- Luôn nêu rõ cách kiểm thử để chứng minh mỗi bước hoạt động thật.",
-          "example": {
-            "label": "Ví dụ thực tế đã dùng",
-            "text": "Tôi đang muốn làm một trang web tĩnh miễn phí để lưu prompt cá nhân, không cần đăng nhập, chỉ để xem/tìm/copy trên web còn mọi thao tác thêm/sửa sẽ giao cho AI làm."
-          }
-        }
-      ],
-      "images": [],
-      "createdAt": "2026-12-15",
-      "updatedAt": "2026-12-15"
-    },
-    {
-      "id": "quy-trinh-rut-gon-va-cai-thien-van-ban",
+      "id": "quy-trinh-tao-nhan-vat-du-4-goc",
+      "tab": "nhan-vat-du-goc",
       "type": "workflow",
-      "title": "Cách tinh gọn nội dung & viết lại cho sắc nét",
-      "category": "Nội dung",
+      "title": "Tạo bảng nhân vật đủ 4 góc (Character Turnaround Sheet)",
+      "category": "Nhân vật đủ góc",
       "tags": [
-        "writing",
-        "vietnamese",
-        "edit"
+        "character-sheet",
+        "turnaround",
+        "consistency"
       ],
-      "summary": "Quy trình 2 bước giúp biến bản nháp dài dòng thành bài viết/email rõ ý, đúng giọng văn và không bị mùi AI.",
-      "pinned": false,
+      "summary": "Tạo 1 tấm sheet chuẩn gồm 4 góc (chính diện, 3/4, nghiêng, sau lưng) trên nền xám phẳng cùng tỷ lệ để dùng xuyên suốt cho mọi cảnh game và video.",
+      "pinned": true,
       "steps": [
         {
-          "title": "Bước 1: Chốt người đọc và mục tiêu",
-          "description": "Ghi rõ người đọc là ai (sếp, khách hàng, bạn bè hay chính mình) và sau khi đọc xong họ cần hiểu hoặc làm gì."
-        },
-        {
-          "title": "Bước 2: Chạy prompt biên tập 2 phiên bản",
-          "description": "Yêu cầu AI trả về 1 bản siêu gọn và 1 bản chi tiết vừa đủ, đồng thời giữ nguyên ý chính thay vì tự bịa thêm.",
+          "title": "Bước 1: Tạo Character Sheet 4 góc cùng tỷ lệ",
+          "description": "Khóa chiều cao thật (vd 1.8m hoặc số đầu), nền xám phẳng và vạch căn ngang để tất cả góc nhìn khớp nhau 100%.",
           "notes": [
-            "Luôn cấm các cụm từ sáo rỗng kiểu 'trong bối cảnh hiện nay', 'không thể phủ nhận'."
+            "Luôn tạo bản sạch đứng dáng trung tính (neutral pose) trước khi tạo dáng hành động.",
+            "Khi muốn đổi skin/trang phục: nạp chính sheet này làm @image1 và chỉ ghi phần trang phục thay đổi."
+          ],
+          "prompts": [
+            {
+              "label": "Prompt tạo Character Sheet 4 góc",
+              "text": "REFERENCES\n@image1: Character identity reference (face, hair, body build, outfit details, signature markings). Ignore photo lighting, background, and camera angle.\n\nCHARACTER\n[MÔ TẢ NGẮN NHÂN VẬT: chiều cao thật, tỷ lệ đầu, trang phục, phụ kiện đặc trưng không đổi.]\n\nSHEET LAYOUT\nCharacter turnaround reference sheet in 16:9 layout showing 4 full-body views side-by-side at identical scale: Front view, Three-quarter view, Side profile view, and Back view.\nNeutral standing pose, arms relaxed slightly away from torso, feet flat on the same ground line.\nPlain flat warm light-grey background with subtle horizontal head-height guide lines.\n\nEXCLUSIONS\nNo props in hand, no dramatic perspective, no cast shadows on background, no text labels or watermarks, no mirrored asymmetrical details."
+            }
+          ],
+          "results": [
+            {
+              "label": "Kết quả Character Sheet (Result)",
+              "src": "./assets/demo-char-result.svg",
+              "alt": "Bảng nhân vật 4 góc minh họa",
+              "caption": "4 góc thẳng hàng cùng tỷ lệ — nhấn ảnh để copy nhanh làm @image1 cho các bước sau",
+              "mediaType": "image"
+            }
           ]
         }
       ],
-      "prompts": [
+      "prompts": [],
+      "images": [],
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "id": "tao-phong-nen-trong-va-tai-nguyen-game",
+      "tab": "tai-nguyen-nen-game",
+      "type": "workflow",
+      "title": "Tạo phông nền trống (Location Plate) & đạo cụ tái sử dụng",
+      "category": "Tài nguyên & Nền game",
+      "tags": [
+        "location-plate",
+        "background",
+        "prop-sheet"
+      ],
+      "summary": "Bí quyết giữ nền giống nhau qua từng video: tạo 1 ảnh nền hoàn toàn trống (không nhân vật), khóa góc máy, vật mốc kiến trúc và vùng trống cho nhân vật đứng.",
+      "pinned": true,
+      "steps": [
         {
-          "label": "Prompt biên tập tự nhiên, không mùi AI",
-          "text": "Hãy biên tập lại đoạn văn dưới đây cho rõ ý, mạch lạc và tự nhiên như người Việt nói chuyện công việc hằng ngày.\n\nĐối tượng đọc: [khách hàng / đồng nghiệp / mạng xã hội]\nMục tiêu: [thông báo / thuyết phục / hướng dẫn]\n\nYêu cầu:\n- Giữ đúng toàn bộ thông tin gốc, tuyệt đối không bịa thêm số liệu hay ý mới.\n- Cắt bỏ câu thừa, câu mở đầu rào đón và các cụm từ sáo rỗng.\n- Trả về 2 phiên bản: (1) Bản ngắn gọn nhất có thể, (2) Bản đầy đủ nhưng vẫn súc tích.\n\nBản nháp:\n[DÁN NỘI DUNG VÀO ĐÂY]"
+          "title": "Bước 1: Tạo phông nền trống cố định góc máy",
+          "description": "Ghi rõ độ cao camera, đường chân trời, vật mốc trái/phải và hướng ánh sáng. Tuyệt đối không vẽ nhân vật vào ảnh nền gốc.",
+          "notes": [
+            "Đặt 1 vật mốc kích thước chuẩn (ví dụ cửa cao 2m hoặc bàn cao 80cm) để lúc ghép nhân vật không bị to/nhỏ bất hợp lý.",
+            "Tạo thêm 1 tấm Prop Sheet 2 góc nhìn cho bất kỳ vật phẩm/vũ khí nào nhân vật sẽ cầm."
+          ],
+          "prompts": [
+            {
+              "label": "Prompt tạo Location Plate (nền trống tái sử dụng)",
+              "text": "LOCATION\n[TÊN BỐI CẢNH & THỜI ĐIỂM: ví dụ phòng điều khiển / đấu trường / hành lang game, ban ngày/tối.]\nCamera: master, medium-wide shot, eye level at standing chest height, facing the main back wall. Horizon line fixed cleanly at frame center.\n\nLANDMARKS & LAYOUT\n- Left side: [vật mốc cố định bên trái]\n- Center/Back: [tường chính / điểm nhấn nền]\n- Right side: [cửa ra vào cao 2m làm mốc tỷ lệ]\n- Open acting area: clear open floor space in the foreground center for characters to stand and move.\n\nLIGHTING & PALETTE\nConsistent directional lighting from [hướng sáng], controlled muted background saturation so foreground characters always stand out clearly.\n\nEXCLUSIONS\nNo characters, no people, no animals, no floating HUD/UI text, no readable logos or watermarks."
+            }
+          ],
+          "results": [
+            {
+              "label": "Kết quả Location Plate (Result)",
+              "src": "./assets/demo-bg-result.svg",
+              "alt": "Phông nền trống minh họa có vật mốc và vùng đứng nhân vật",
+              "caption": "Nền trống khóa vật mốc — nhấn ảnh để copy nhanh sang bước ghép video",
+              "mediaType": "image"
+            }
+          ]
         }
       ],
+      "prompts": [],
+      "images": [],
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "id": "ghep-tai-nguyen-va-xuat-video-gameplay",
+      "tab": "lam-video-gameplay",
+      "type": "workflow",
+      "title": "Ghép Nhân vật + Nền trống thành Start Frame & xuất Video Gameplay",
+      "category": "Làm video gameplay",
+      "tags": [
+        "gameplay",
+        "start-frame",
+        "video"
+      ],
+      "summary": "Lấy đúng tài nguyên đã tạo ở Tab 2 và Tab 3 để dựng khung mở đầu (Start Frame), khóa camera tĩnh và xuất video không bị trôi nền hay biến dạng nhân vật.",
+      "pinned": true,
+      "steps": [
+        {
+          "title": "Bước 1: Dựng khung mở đầu (Start Frame) từ các sheet đã tạo",
+          "description": "Gắn vai trò rõ ràng cho từng ảnh tham chiếu (@image1 nhân vật, @image2 nền trống, @image3 đạo cụ) và neo chiều cao nhân vật theo vật mốc trong ảnh nền.",
+          "prompts": [
+            {
+              "label": "Prompt ghép cảnh Start Frame",
+              "text": "REFERENCES\n@image1: Character turnaround sheet. Identity only: face, proportions, outfit, markings.\n@image2: Empty location plate. Keep exact room layout, camera angle, landmarks, lighting, and palette.\n@image3: Prop/item sheet. Prop design and scale only.\n\nSCENE\nMedium-wide shot matching @image2 camera and landmarks exactly. Place @image1 character standing in the open foreground area holding/interacting with @image3 prop.\nAnchor character height realistically against the 2m doorway/landmark in @image2.\nCharacters and prop remain clean and slightly crisper than the background set.\n\nEXCLUSIONS\nNo altered background layout, no extra characters, no missing markings, no text overlays."
+            }
+          ],
+          "results": [
+            {
+              "label": "Sơ đồ luồng ghép Start Frame (Result)",
+              "src": "./assets/demo-video-result.svg",
+              "alt": "Minh họa ghép nhân vật và nền thành Start Frame video gameplay",
+              "caption": "Nhấn ảnh để copy nhanh — có thể thay bằng ảnh Start Frame hoặc clip .mp4 kết quả",
+              "mediaType": "image"
+            }
+          ]
+        },
+        {
+          "title": "Bước 2: Xuất clip Video Gameplay khóa nền",
+          "description": "Dùng tấm Start Frame vừa tạo làm @image1, nạp kèm Character Sheet (@image2) để nhân vật chuyển động không bị biến dạng mặt/áo, và khóa camera tĩnh.",
+          "notes": [
+            "Nếu nối nhiều đoạn video: dùng frame cuối/cận cảnh của đoạn 1 làm @image1 và kẹp thêm tấm góc rộng làm @image2 để cắt cảnh qua lại đồng nhất."
+          ],
+          "prompts": [
+            {
+              "label": "Prompt tạo video giữ nguyên nền & nhân vật",
+              "text": "REFERENCES\n@image1: Start frame; preserve exact background set, lighting, colours, and object placement.\n@image2: Character turnaround sheet; keep face, outfit, and proportions identical in every frame.\n\nCAMERA\nStatic camera locked to @image1 (no unplanned zoom or pan).\n\nACTION\n0.0s–3.0s: [Hành động mở đầu của nhân vật]\n3.0s–6.0s: [Tương tác gameplay / hiệu ứng chính]\n6.0s–8.0s: [Phản ứng kết thúc]\n\nMAINTAIN CONSISTENCY\nKeep background 100% static matching @image1. Keep character outfit and markings consistent with @image2 every frame. No morphing props, no extra limbs, no text distortion."
+            }
+          ]
+        }
+      ],
+      "prompts": [],
       "images": [],
       "createdAt": "2026-12-15",
       "updatedAt": "2026-12-15"
