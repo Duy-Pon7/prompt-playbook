@@ -1,0 +1,12 @@
+{
+  "name": "prompt-playbook",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal Prompts & Workflows Playbook (GitHub Pages + Antigravity Skill)",
+  "scripts": {
+    "test": "node --test tests/playbook.test.mjs",
+    "validate": "node scripts/playbook.mjs validate",
+    "dev": "node scripts/dev.mjs"
+  }
+}
