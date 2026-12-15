@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "site": {
+    "brand": "Duy's Playbook",
+    "heroLine1": "KHO PROMPT &",
+    "heroLine2": "CÁCH LÀM CỦA DUY",
+    "subtitle": "Nơi lưu toàn bộ prompt, quy trình làm việc và ghi chú cá nhân — tìm nhanh, copy gọn, cập nhật trực tiếp qua Antigravity.",
+    "githubUrl": "https://github.com/Duy-Pon7/prompt-playbook",
+    "footerNote": "Duy's Playbook · Chạy miễn phí trên GitHub Pages"
+  },
+  "tools": [
+    {
+      "name": "Antigravity",
+      "description": "Ra lệnh trực tiếp trong bất kỳ cuộc chat nào để thêm, sửa hoặc đọc lại các prompt & cách làm đang lưu ở đây.",
+      "linkLabel": "Xem cách dùng",
+      "url": "#cach-dung-kho-prompt-voi-antigravity"
+    },
+    {
+      "name": "Kho GitHub (Lịch sử)",
+      "description": "Toàn bộ dữ liệu lưu dạng JSON gọn gàng trên GitHub, tự động giữ lịch sử chỉnh sửa và miễn phí trọn đời.",
+      "linkLabel": "Mở kho GitHub",
+      "url": "https://github.com/Duy-Pon7/prompt-playbook"
+    }
+  ],
+  "entries": [
+    {
+      "id": "cach-dung-kho-prompt-voi-antigravity",
+      "type": "workflow",
+      "title": "Cách thêm & đọc dữ liệu trang này bằng Antigravity",
+      "category": "Hệ thống",
+      "tags": [
+        "antigravity",
+        "workflow",
+        "huong-dan"
+      ],
+      "summary": "Quy trình chuẩn để lưu prompt hoặc cách làm mới lên trang web này từ bất kỳ cuộc trò chuyện nào trong Antigravity — không cần mở thư mục dự án, không cần thao tác tay.",
+      "pinned": true,
+      "steps": [
+        {
+          "title": "Bước 1: Ra lệnh thêm mới trong chat",
+          "description": "Khi vừa có một prompt hay hoặc vừa làm xong một cách làm đáng nhớ, chỉ cần nhắn cho Antigravity thêm vào web. Antigravity sẽ tự cấu trúc, kiểm tra hợp lệ và đẩy lên online.",
+          "notes": [
+            "Skill toàn cục đã được cài sẵn nên dùng được trong mọi cuộc trò chuyện mới.",
+            "Sau khi đẩy lên, web tự cập nhật sau khoảng 30–60 giây (nhấn tải lại trang để thấy ngay)."
+          ]
+        },
+        {
+          "title": "Bước 2: Hỏi lại dữ liệu đang có sẵn",
+          "description": "Bất cứ lúc nào cần lấy lại prompt cũ hoặc xem mình từng làm việc gì như thế nào, chỉ cần bảo Antigravity vào đọc kho prompt và lọc theo chủ đề.",
+          "notes": [
+            "Antigravity đọc thẳng từ kho dữ liệu mới nhất nên không sợ quên hay nhầm phiên bản.",
+            "Lưu ý: Không lưu mật khẩu hay API key thật vì trang chạy trên GitHub Pages công khai."
+          ]
+        }
+      ],
+      "prompts": [
+        {
+          "label": "Câu lệnh mẫu để lưu nhanh vào web",
+          "text": "Thêm prompt và cách làm vừa rồi vào trang web prompt của tôi nhé. Tự đặt tiêu đề gọn, chọn danh mục + tag phù hợp rồi đẩy lên online giúp tôi luôn.",
+          "example": {
+            "label": "Ví dụ thực tế",
+            "text": "Lưu lại cách viết prompt tạo giao diện web tối giản ở trên vào mục Design trên trang prompt của tôi."
+          }
+        },
+        {
+          "label": "Câu lệnh mẫu để đọc & dùng lại dữ liệu cũ",
+          "text": "Vào trang web prompt của tôi đọc xem đang có những prompt hoặc cách làm nào liên quan đến [chủ đề], rồi áp dụng cái phù hợp nhất cho yêu cầu này."
+        }
+      ],
+      "images": [],
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "id": "prompt-phan-tich-va-len-ke-hoach-tinh-nang",
+      "type": "prompt",
+      "title": "Prompt phân tích yêu cầu & lập kế hoạch trước khi làm",
+      "category": "Lập trình",
+      "tags": [
+        "planning",
+        "architecture",
+        "code"
+      ],
+      "summary": "Dùng trước khi bắt đầu một tính năng hoặc dự án mới để AI hỏi rõ chỗ mơ hồ, đề xuất các phương án có đánh đổi và tránh code lan man.",
+      "pinned": false,
+      "steps": [],
+      "prompts": [
+        {
+          "label": "Prompt chính (dài — bấm xem toàn bộ để đọc hết)",
+          "text": "Bạn là một kỹ sư phần mềm thực tế, ưu tiên giải pháp đơn giản, bền vững và dễ bảo trì.\n\nTôi đang muốn làm tính năng/dự án sau:\n[MÔ TẢ Ý TƯỞNG CỦA BẠN Ở ĐÂY]\n\nTrước khi viết bất kỳ dòng code nào, hãy làm đúng 4 bước sau:\n1. Tóm tắt lại mục tiêu cốt lõi theo cách bạn hiểu để chắc chắn không lệch ý.\n2. Chỉ ra tối đa 3 điểm quan trọng nhất đang còn mơ hồ (nếu đoán sai sẽ ảnh hưởng lớn tới kiến trúc) và hỏi tôi ngắn gọn.\n3. Đề xuất 2–3 phương án kỹ thuật thực tế kèm:\n   - Cách hoạt động ngắn gọn\n   - Ưu điểm & đánh đổi rõ ràng\n   - Chi phí vận hành (ưu tiên phương án miễn phí nếu phù hợp)\n   - Phương án bạn khuyên chọn và lý do\n4. Sau khi tôi chốt phương án, hãy chia thành danh sách các bước nhỏ có thể kiểm chứng từng bước một.\n\nQuy tắc bắt buộc:\n- Trả lời bằng tiếng Việt tự nhiên, súc tích, không dùng thuật ngữ rườm rà khi không cần thiết.\n- Không tự ý thêm tính năng ngoài yêu cầu (YAGNI).\n- Luôn nêu rõ cách kiểm thử để chứng minh mỗi bước hoạt động thật.",
+          "example": {
+            "label": "Ví dụ thực tế đã dùng",
+            "text": "Tôi đang muốn làm một trang web tĩnh miễn phí để lưu prompt cá nhân, không cần đăng nhập, chỉ để xem/tìm/copy trên web còn mọi thao tác thêm/sửa sẽ giao cho AI làm."
+          }
+        }
+      ],
+      "images": [],
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "id": "quy-trinh-rut-gon-va-cai-thien-van-ban",
+      "type": "workflow",
+      "title": "Cách tinh gọn nội dung & viết lại cho sắc nét",
+      "category": "Nội dung",
+      "tags": [
+        "writing",
+        "vietnamese",
+        "edit"
+      ],
+      "summary": "Quy trình 2 bước giúp biến bản nháp dài dòng thành bài viết/email rõ ý, đúng giọng văn và không bị mùi AI.",
+      "pinned": false,
+      "steps": [
+        {
+          "title": "Bước 1: Chốt người đọc và mục tiêu",
+          "description": "Ghi rõ người đọc là ai (sếp, khách hàng, bạn bè hay chính mình) và sau khi đọc xong họ cần hiểu hoặc làm gì."
+        },
+        {
+          "title": "Bước 2: Chạy prompt biên tập 2 phiên bản",
+          "description": "Yêu cầu AI trả về 1 bản siêu gọn và 1 bản chi tiết vừa đủ, đồng thời giữ nguyên ý chính thay vì tự bịa thêm.",
+          "notes": [
+            "Luôn cấm các cụm từ sáo rỗng kiểu 'trong bối cảnh hiện nay', 'không thể phủ nhận'."
+          ]
+        }
+      ],
+      "prompts": [
+        {
+          "label": "Prompt biên tập tự nhiên, không mùi AI",
+          "text": "Hãy biên tập lại đoạn văn dưới đây cho rõ ý, mạch lạc và tự nhiên như người Việt nói chuyện công việc hằng ngày.\n\nĐối tượng đọc: [khách hàng / đồng nghiệp / mạng xã hội]\nMục tiêu: [thông báo / thuyết phục / hướng dẫn]\n\nYêu cầu:\n- Giữ đúng toàn bộ thông tin gốc, tuyệt đối không bịa thêm số liệu hay ý mới.\n- Cắt bỏ câu thừa, câu mở đầu rào đón và các cụm từ sáo rỗng.\n- Trả về 2 phiên bản: (1) Bản ngắn gọn nhất có thể, (2) Bản đầy đủ nhưng vẫn súc tích.\n\nBản nháp:\n[DÁN NỘI DUNG VÀO ĐÂY]"
+        }
+      ],
+      "images": [],
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15"
+    }
+  ]
+}

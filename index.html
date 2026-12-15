@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Duy's Playbook — Kho Prompt &amp; Cách Làm</title>
+    <meta
+      name="description"
+      content="Kho lưu trữ prompt và quy trình làm việc cá nhân — tìm nhanh, copy gọn, cập nhật trực tiếp qua Antigravity."
+    />
+    <meta name="theme-color" content="#000000" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap top-inner">
+        <a class="brand" href="#top" aria-label="Về đầu trang">
+          <span class="avatar" id="brand-avatar" aria-hidden="true">D</span>
+          <span class="brand-meta">
+            <span class="brand-name" id="brand-name">Duy's Playbook</span>
+            <span class="brand-sub" id="entry-count">Đang tải...</span>
+          </span>
+        </a>
+        <div class="top-actions">
+          <a
+            class="top-pill primary"
+            id="github-link"
+            href="https://github.com/Duy-Pon7/prompt-playbook"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="wrap">
+      <section class="hero">
+        <h1 class="hero-title">
+          <span id="hero-line-1">KHO PROMPT &amp;</span>
+          <span class="accent" id="hero-line-2">CÁCH LÀM CỦA DUY</span>
+        </h1>
+        <p class="lede" id="hero-subtitle">
+          Nơi lưu toàn bộ prompt, quy trình làm việc và ghi chú cá nhân — tìm nhanh, copy gọn, cập nhật trực tiếp qua Antigravity.
+        </p>
+
+        <div class="controls" role="search" aria-label="Tìm kiếm và lọc nội dung">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Tìm nhanh prompt, cách làm, tag... (nhấn /)"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button id="search-clear" class="search-clear" type="button" hidden aria-label="Xóa từ khóa">
+              ×
+            </button>
+          </div>
+
+          <div class="filter-row">
+            <div class="filter-group" id="type-filters" role="group" aria-label="Lọc theo loại">
+              <button type="button" class="chip active" data-type="all">Tất cả</button>
+              <button type="button" class="chip" data-type="prompt">Prompt</button>
+              <button type="button" class="chip" data-type="workflow">Cách làm</button>
+            </div>
+            <div class="filter-divider" aria-hidden="true"></div>
+            <div class="filter-group" id="category-filters" role="group" aria-label="Lọc theo danh mục"></div>
+          </div>
+        </div>
+
+        <nav class="pills" id="mobile-pills" aria-label="Mục lục nhanh"></nav>
+      </section>
+
+      <div class="layout">
+        <div class="main-col">
+          <section id="tools-section" class="tools-section" hidden>
+            <h2 class="tools-heading">Công cụ &amp; lối tắt</h2>
+            <div class="tools-grid" id="tools-grid"></div>
+          </section>
+
+          <div id="entries-root" aria-live="polite">
+            <div class="state-card">Đang tải dữ liệu...</div>
+          </div>
+        </div>
+
+        <aside class="toc" aria-label="Mục lục">
+          <div class="toc-inner">
+            <div class="toc-title">MỤC LỤC</div>
+            <nav class="toc-list" id="toc-list"></nav>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span id="footer-note">Duy's Playbook</span>
+        <div class="footer-links">
+          <a id="footer-github" href="https://github.com/Duy-Pon7/prompt-playbook" target="_blank" rel="noopener noreferrer">
+            GitHub Repository
+          </a>
+          <a href="#top">Lên đầu trang ↑</a>
+        </div>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
